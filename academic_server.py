@@ -3,6 +3,8 @@ from io import BytesIO
 from flask import Flask, request, jsonify, send_file, send_from_directory, g, redirect
 from flask_cors import CORS
 from functools import wraps
+import html as html_lib
+import re
 import sqlite3
 import secrets
 from storage_service import ObjectStorageService, StorageValidationError, build_object_key, validate_upload_candidate
@@ -133,7 +135,7 @@ def _check_rate_limit(key, max_attempts=5, window_seconds=600):
         return True
 
 app = Flask(__name__, static_folder="frontend", static_url_path="")
-app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = (2 * 1024 + 50) * 1024 * 1024
 
 
 def _ensure_core_tables():
@@ -184,6 +186,7 @@ def _ensure_core_tables():
                 email TEXT,
                 name TEXT,
                 password_hash TEXT,
+                last_seen_at TEXT,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -233,16 +236,31 @@ def _ensure_core_tables():
             )
         """)
 
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS public_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                author_name TEXT NOT NULL,
+                role_or_project TEXT,
+                rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+                comment TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
+
         for table_name, columns in {
             "projects": {"created_by": "TEXT"},
             "professors": {"passcode_hash": "TEXT", "otp_code": "TEXT", "otp_expiry": "TEXT"},
             "students": {
                 "team_id": "TEXT", "password_hash": "TEXT", "organization_id": "TEXT",
-                "otp_code": "TEXT", "otp_expiry": "TEXT"
+                "otp_code": "TEXT", "otp_expiry": "TEXT", "last_seen_at": "TEXT"
             },
             "student_teams": {"passcode": "TEXT"},
             "student_files": {"organization_id": "TEXT", "folder_id": "TEXT", "uploaded_at": "TEXT"},
-            "project_professors": {"professor_id": "TEXT"}
+            "project_professors": {"professor_id": "TEXT"},
+            "public_reviews": {
+                "role_or_project": "TEXT",
+                "created_at": "TEXT",
+            },
         }.items():
             existing = {row[1] for row in cur.execute(f"PRAGMA table_info({table_name})").fetchall()}
             for col, column_type in columns.items():
@@ -262,7 +280,7 @@ APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
 storage_service = ObjectStorageService()
 if APP_ENV == "production" and not storage_service.is_enabled:
     raise RuntimeError("Contabo Object Storage must be configured in production via environment variables")
-MAX_UPLOAD_BYTES = 250 * 1024 * 1024
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024
 JWT_SECRET = os.environ.get("JWT_SECRET")
 if not JWT_SECRET:
     if APP_ENV == "production":
@@ -281,8 +299,54 @@ JWT_ALGORITHM = "HS256"
 SESSION_MAX_AGE_SECONDS = 8 * 60 * 60
 ADMIN_IDLE_SECONDS = 30 * 60
 USER_IDLE_SECONDS = 15 * 60
+STUDENT_ONLINE_WINDOW_SECONDS = 120
+STUDENT_LAST_SEEN_THROTTLE_SECONDS = 20
 STUDENT_PRIVACY_NOTICE_VERSION = "academic-hub-notice-2026-09-v1"
 STUDENT_MARKETING_PERMISSION_VERSION = "academic-hub-marketing-2026-09-v3-work-only-anonymized"
+
+
+def _utc_now_iso(now_dt=None):
+    return (now_dt or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+
+
+def _is_student_online(last_seen_at, now_utc=None):
+    if not last_seen_at:
+        return False
+    try:
+        raw = str(last_seen_at).strip()
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        parsed = datetime.fromisoformat(raw)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return False
+    reference = now_utc or datetime.now(timezone.utc)
+    delta = (reference - parsed).total_seconds()
+    return -5 <= delta <= STUDENT_ONLINE_WINDOW_SECONDS
+
+
+def _touch_student_last_seen_in_db(db, student_id, org_id, throttle_seconds=STUDENT_LAST_SEEN_THROTTLE_SECONDS):
+    if not student_id or not org_id:
+        return
+    now_dt = datetime.now(timezone.utc)
+    now_iso = _utc_now_iso(now_dt)
+    if throttle_seconds and throttle_seconds > 0:
+        cutoff_iso = _utc_now_iso(now_dt - timedelta(seconds=throttle_seconds))
+        db.execute(
+            """
+            UPDATE students
+            SET last_seen_at = ?
+            WHERE id = ? AND organization_id = ?
+              AND (last_seen_at IS NULL OR last_seen_at <= ?)
+            """,
+            (now_iso, str(student_id), org_id, cutoff_iso),
+        )
+    else:
+        db.execute(
+            "UPDATE students SET last_seen_at = ? WHERE id = ? AND organization_id = ?",
+            (now_iso, str(student_id), org_id),
+        )
 
 def _ensure_student_consent_table(db):
     db.execute("""
@@ -358,6 +422,8 @@ def _touch_session(payload):
             db.execute("DELETE FROM academic_sessions WHERE id = ?", (session_id,))
             return False
         db.execute("UPDATE academic_sessions SET last_activity_at = ? WHERE id = ?", (now, session_id))
+        if role == "student" and payload.get("sub"):
+            _touch_student_last_seen_in_db(db, payload.get("sub"), org_id)
         return True
 
 def _issue_admin_session(payload):
@@ -708,21 +774,193 @@ def serve_i18n_js():
 def serve_legal():
     return send_file(os.path.join(os.path.dirname(__file__), "legal.html"))
 
+@app.route("/projektplan-generator", methods=["GET"])
+def serve_projektplan_generator():
+    return send_file(os.path.join(os.path.dirname(__file__), "projektplan-generator.html"))
+
+@app.route("/trello-alternative-schule-dsgvo", methods=["GET"])
+def serve_trello_alternative():
+    return send_file(os.path.join(os.path.dirname(__file__), "trello-alternative-schule-dsgvo.html"))
+
+@app.route("/projektarbeit-hochschule-schule", methods=["GET"])
+def serve_projektarbeit_guide():
+    return send_file(os.path.join(os.path.dirname(__file__), "projektarbeit-hochschule-schule.html"))
+
+@app.route("/impressum", methods=["GET"])
+def redirect_impressum():
+    return redirect("/legal#impressum", code=301)
+
+@app.route("/datenschutz", methods=["GET"])
+def redirect_datenschutz():
+    return redirect("/legal#privacy", code=301)
+
 @app.route("/privacy", methods=["GET"])
 def redirect_privacy():
-    return redirect("/legal#privacy", code=302)
+    return redirect("/legal#privacy", code=301)
 
 @app.route("/terms", methods=["GET"])
 def redirect_terms():
-    return redirect("/legal#terms", code=302)
+    return redirect("/legal#terms", code=301)
 
 @app.route("/gdpr", methods=["GET"])
 def redirect_gdpr():
-    return redirect("/legal#gdpr", code=302)
+    return redirect("/legal#gdpr", code=301)
+
+_JSON_LD_SCRIPT_RE = re.compile(
+    r'(<script\s+type="application/ld\+json"\s*>)(.*?)(</script>)',
+    re.IGNORECASE | re.DOTALL,
+)
+_DE_MONTH_ABBR = [
+    "", "Jan.", "Feb.", "Mär.", "Apr.", "Mai", "Jun.",
+    "Jul.", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.",
+]
+
+
+def _format_ssr_review_date(iso_str):
+    if not iso_str:
+        return ""
+    try:
+        raw = str(iso_str).strip()
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        dt = datetime.fromisoformat(raw)
+        return f"{dt.day:02d}. {_DE_MONTH_ABBR[dt.month]} {dt.year}"
+    except (TypeError, ValueError, IndexError):
+        return str(iso_str)[:10]
+
+
+def _load_public_reviews_data(limit=50):
+    try:
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            db.row_factory = sqlite3.Row
+            cur = db.cursor()
+            rows = cur.execute("""
+                SELECT id, author_name, role_or_project, rating, comment, created_at
+                FROM public_reviews
+                ORDER BY created_at DESC, id DESC
+                LIMIT ?
+            """, (int(limit),)).fetchall()
+            average_rating, total_count = _fetch_public_review_stats(cur)
+        return [_public_review_dict(row) for row in rows], average_rating, total_count
+    except sqlite3.OperationalError:
+        return [], 0.0, 0
+
+
+def _render_ssr_review_cards(reviews):
+    if not reviews:
+        return ""
+    cards = []
+    for r in reviews:
+        rating = max(1, min(5, int(r["rating"])))
+        stars_svg = []
+        for star in range(1, 6):
+            color_cls = "text-amber-400" if star <= rating else "text-slate-200"
+            stars_svg.append(
+                f'<svg class="w-4 h-4 shrink-0 {color_cls}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">'
+                '<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />'
+                "</svg>"
+            )
+        safe_author = html_lib.escape(r["author_name"])
+        safe_role = html_lib.escape(r["role_or_project"] or "")
+        safe_comment = html_lib.escape(r["comment"])
+        safe_iso = html_lib.escape(r["created_at"] or "")
+        safe_date = html_lib.escape(_format_ssr_review_date(r["created_at"]))
+        role_html = f'<div class="text-xs text-slate-500 mt-0.5 truncate">{safe_role}</div>' if safe_role else ""
+        cards.append(
+            '<article class="bg-white border border-slate-200/80 rounded-2xl p-7 shadow-sm flex flex-col justify-between">'
+            "<div>"
+            f'<div class="flex items-center gap-1" aria-label="{rating} von 5 Sternen" data-i18n-ignore>{"".join(stars_svg)}</div>'
+            f'<p class="mt-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words" data-i18n-ignore>„{safe_comment}“</p>'
+            "</div>"
+            '<div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-3" data-i18n-ignore>'
+            '<div class="min-w-0">'
+            f'<div class="font-bold text-slate-900 text-sm truncate">{safe_author}</div>'
+            f"{role_html}"
+            "</div>"
+            f'<time class="text-[11px] text-slate-400 shrink-0 tabular-nums" datetime="{safe_iso}">{safe_date}</time>'
+            "</div>"
+            "</article>"
+        )
+    return (
+        '<div x-show="!clientHydrated" class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-7">'
+        + "".join(cards)
+        + "</div>"
+    )
+
+
+def _inject_reviews_into_json_ld(html_text, reviews, average_rating, total_count):
+    if total_count < 1:
+        return html_text
+
+    def _replace(match):
+        prefix, body, suffix = match.group(1), match.group(2), match.group(3)
+        try:
+            ld_data = json.loads(body)
+        except Exception:
+            return match.group(0)
+        graph = ld_data.get("@graph")
+        if not isinstance(graph, list):
+            return match.group(0)
+        updated = False
+        for node in graph:
+            if isinstance(node, dict) and node.get("@type") == "WebApplication":
+                node["aggregateRating"] = {
+                    "@type": "AggregateRating",
+                    "ratingValue": round(float(average_rating), 1),
+                    "bestRating": 5,
+                    "worstRating": 1,
+                    "ratingCount": int(total_count),
+                    "reviewCount": int(total_count),
+                }
+                node["review"] = [
+                    {
+                        "@type": "Review",
+                        "author": {
+                            "@type": "Person",
+                            "name": r["author_name"],
+                        },
+                        "datePublished": (r["created_at"] or "")[:10],
+                        "reviewBody": r["comment"],
+                        "reviewRating": {
+                            "@type": "Rating",
+                            "ratingValue": int(r["rating"]),
+                            "bestRating": 5,
+                            "worstRating": 1,
+                        },
+                    }
+                    for r in reviews[:10]
+                ]
+                updated = True
+                break
+        if not updated:
+            return match.group(0)
+        serialized = json.dumps(ld_data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        return f"{prefix}\n{serialized}\n{suffix}"
+
+    return _JSON_LD_SCRIPT_RE.sub(_replace, html_text, count=1)
+
 
 @app.route("/", methods=["GET"])
 def serve_academic_index():
-    return send_file(os.path.join(os.path.dirname(__file__), "academic-index.html"))
+    index_path = os.path.join(os.path.dirname(__file__), "academic-index.html")
+    with open(index_path, "r", encoding="utf-8") as fh:
+        html_text = fh.read()
+
+    reviews, average_rating, total_count = _load_public_reviews_data(limit=50)
+    ssr_cards_html = _render_ssr_review_cards(reviews)
+    initial_json = json.dumps(
+        {
+            "reviews": reviews,
+            "average_rating": average_rating,
+            "total_count": total_count,
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    html_text = html_text.replace("<!-- SSR_REVIEWS_CARDS -->", ssr_cards_html)
+    html_text = html_text.replace("<!-- SSR_REVIEWS_JSON -->", initial_json)
+    html_text = _inject_reviews_into_json_ld(html_text, reviews, average_rating, total_count)
+    return Response(html_text, mimetype="text/html; charset=utf-8")
 
 
 @app.route("/admin", methods=["GET"])
@@ -731,7 +969,7 @@ def serve_academic_admin():
 
 @app.route("/sundeck-admin", methods=["GET"])
 def serve_sundeck_admin():
-    return send_file(os.path.join(os.path.dirname(__file__), "sundeck-admin.html"))
+    return redirect("/admin", code=301)
 
 @app.route("/student-portal", methods=["GET"])
 def serve_student_portal():
@@ -740,6 +978,126 @@ def serve_student_portal():
 @app.route("/teacher-portal", methods=["GET"])
 def serve_teacher_portal():
     return send_file(os.path.join(os.path.dirname(__file__), "teacher-portal.html"))
+
+
+_HTML_TAG_RE = re.compile(r"<[^>]*>")
+
+
+def _sanitize_review_text(value, preserve_newlines=False):
+    if value is None:
+        return ""
+    text = str(value)
+    text = _HTML_TAG_RE.sub("", text)
+    text = text.replace("<", "").replace(">", "")
+    if preserve_newlines:
+        lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+        cleaned = "\n".join(lines).strip()
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+        return cleaned
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _public_review_dict(row):
+    return {
+        "id": row["id"],
+        "author_name": row["author_name"],
+        "role_or_project": row["role_or_project"] or "",
+        "rating": int(row["rating"]),
+        "comment": row["comment"],
+        "created_at": row["created_at"],
+    }
+
+
+def _fetch_public_review_stats(cur):
+    stats = cur.execute("SELECT COUNT(*) AS total_count, AVG(rating) AS avg_rating FROM public_reviews").fetchone()
+    total_count = int(stats["total_count"] or 0) if stats else 0
+    avg_rating = round(float(stats["avg_rating"]), 1) if (stats and stats["avg_rating"] is not None) else 0.0
+    return avg_rating, total_count
+
+
+@app.route("/api/public/reviews", methods=["GET", "POST"])
+def public_reviews_endpoint():
+    if request.method == "GET":
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            db.row_factory = sqlite3.Row
+            cur = db.cursor()
+            rows = cur.execute("""
+                SELECT id, author_name, role_or_project, rating, comment, created_at
+                FROM public_reviews
+                ORDER BY created_at DESC, id DESC
+                LIMIT 50
+            """).fetchall()
+            average_rating, total_count = _fetch_public_review_stats(cur)
+        return jsonify({
+            "reviews": [_public_review_dict(row) for row in rows],
+            "average_rating": average_rating,
+            "total_count": total_count,
+        })
+
+    data = request.get_json(silent=True) or {}
+
+    # Honeypot anti-spam check
+    if str(data.get("website") or "").strip():
+        return jsonify({"error": "Invalid submission"}), 400
+
+    # Lightweight per-IP rate limit: max 3 submissions per IP per hour
+    client_ip = _get_client_ip()
+    if not _check_rate_limit(f"public_review:{client_ip}", max_attempts=3, window_seconds=3600):
+        return jsonify({"error": "Zu viele Bewertungen in kurzer Zeit. Bitte versuche es später erneut."}), 429
+
+    author_name = _sanitize_review_text(data.get("author_name"), preserve_newlines=False)
+    if len(author_name) < 2 or len(author_name) > 80:
+        return jsonify({"error": "Bitte gib deinen Namen ein (2–80 Zeichen)."}), 400
+
+    role_or_project = _sanitize_review_text(data.get("role_or_project"), preserve_newlines=False)
+    if len(role_or_project) > 100:
+        return jsonify({"error": "Projekt / Hochschule darf maximal 100 Zeichen lang sein."}), 400
+
+    raw_rating = data.get("rating")
+    if isinstance(raw_rating, bool):
+        return jsonify({"error": "Bitte wähle eine Bewertung zwischen 1 und 5 Sternen."}), 400
+    try:
+        rating = int(raw_rating)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Bitte wähle eine Bewertung zwischen 1 und 5 Sternen."}), 400
+    if rating < 1 or rating > 5:
+        return jsonify({"error": "Bitte wähle eine Bewertung zwischen 1 und 5 Sternen."}), 400
+
+    comment = _sanitize_review_text(data.get("comment"), preserve_newlines=True)
+    if len(comment) < 10 or len(comment) > 600:
+        return jsonify({"error": "Deine Bewertung muss zwischen 10 und 600 Zeichen lang sein."}), 400
+
+    created_at = _utc_now_iso()
+
+    with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+        db.row_factory = sqlite3.Row
+        cur = db.cursor()
+        cur.execute("""
+            INSERT INTO public_reviews
+                (author_name, role_or_project, rating, comment, created_at)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            author_name,
+            role_or_project or None,
+            rating,
+            comment,
+            created_at,
+        ))
+        review_id = cur.lastrowid
+        db.commit()
+        row = cur.execute("""
+            SELECT id, author_name, role_or_project, rating, comment, created_at
+            FROM public_reviews
+            WHERE id = ?
+        """, (review_id,)).fetchone()
+        average_rating, total_count = _fetch_public_review_stats(cur)
+
+    return jsonify({
+        "success": True,
+        "review": _public_review_dict(row),
+        "average_rating": average_rating,
+        "total_count": total_count,
+    }), 201
 
 # Teacher Login
 @app.route("/api/teacher/auth/request-otp", methods=["POST"])
@@ -1146,7 +1504,7 @@ def manage_project_resources(project_id):
             resource.stream.seek(0, 2)
             stream_size = resource.stream.tell()
             resource.stream.seek(0)
-            file_name, file_type = validate_upload_candidate(resource.filename, resource.mimetype, stream_size)
+            file_name, file_type = validate_upload_candidate(resource.filename, resource.mimetype, stream_size, max_size=MAX_UPLOAD_BYTES)
         except StorageValidationError as exc:
             return jsonify({"error": str(exc)}), 400
         folder_id = (request.form.get("folder_id") or "").strip() or None
@@ -1157,15 +1515,24 @@ def manage_project_resources(project_id):
             """, (folder_id, project_id, g.org_id))
             if not cur.fetchone():
                 return jsonify({"error": "Folder not found in this project"}), 404
-        resource_id = str(uuid.uuid4())
-        storage_key = build_object_key(g.org_id, project_id, file_name, folder_id or resource_id)
-        try:
-            payload = resource.read()
-            file_size = len(payload)
-            if file_size > MAX_UPLOAD_BYTES:
-                return jsonify({"error": "Files must be 250 MB or smaller"}), 413
-            storage_reference = storage_service.upload_bytes(storage_key, payload, file_type, {"org_id": g.org_id, "project_id": project_id, "uploaded_by": "admin"})
-            created_at = datetime.now(timezone.utc).isoformat()
+
+    resource_id = str(uuid.uuid4())
+    folder_segment = f"{folder_id}-{resource_id}" if folder_id else resource_id
+    storage_key = build_object_key(g.org_id, project_id, file_name, folder_segment)
+    storage_reference = None
+    try:
+        if stream_size > MAX_UPLOAD_BYTES:
+            return jsonify({"error": "Files must be 2 GB or smaller"}), 413
+        storage_reference = storage_service.upload_fileobj(
+            storage_key,
+            resource.stream,
+            file_type,
+            {"org_id": g.org_id, "project_id": project_id, "uploaded_by": "admin"},
+        )
+        file_size = stream_size
+        created_at = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            cur = db.cursor()
             cur.execute("""
                 INSERT INTO project_resources
                     (id, organization_id, project_id, folder_id, file_name, file_size, file_type, file_path, uploaded_by, created_at)
@@ -1173,23 +1540,176 @@ def manage_project_resources(project_id):
             """, (resource_id, g.org_id, project_id, folder_id, file_name, file_size,
                   file_type, storage_reference, None, created_at))
             db.commit()
-        except Exception:
-            app.logger.exception("Unable to save project resource")
-            _delete_storage_reference(storage_reference if 'storage_reference' in locals() else None)
-            return jsonify({"error": "Unable to save project resource"}), 500
+    except Exception:
+        app.logger.exception("Unable to save project resource")
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Unable to save project resource"}), 500
 
-        return jsonify({
-            "success": True,
-            "resource": {
-                "id": resource_id,
-                "project_id": project_id,
-                "folder_id": folder_id,
-                "file_name": file_name,
-                "file_size": file_size,
-                "file_type": file_type,
-                "created_at": created_at,
-            },
-        }), 201
+    return jsonify({
+        "success": True,
+        "resource": {
+            "id": resource_id,
+            "project_id": project_id,
+            "folder_id": folder_id,
+            "file_name": file_name,
+            "file_size": file_size,
+            "file_type": file_type,
+            "created_at": created_at,
+        },
+    }), 201
+
+
+@app.route("/api/admin/projects/<project_id>/resources/presign", methods=["POST"])
+@require_admin_auth
+def presign_project_resource_upload(project_id):
+    if g.role != "admin":
+        return jsonify({"error": "Tenant administrator access required"}), 403
+    if not storage_service.is_enabled:
+        return jsonify({"error": "Direct storage upload is not enabled", "fallback": True}), 503
+
+    data = request.get_json(silent=True) or {}
+    raw_name = data.get("file_name") or data.get("filename") or ""
+    raw_mime = data.get("file_type") or data.get("content_type") or ""
+    raw_size = data.get("file_size")
+    folder_id = (data.get("folder_id") or "").strip() or None
+
+    try:
+        declared_size = int(raw_size)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Valid file_size is required"}), 400
+
+    try:
+        file_name, file_type = validate_upload_candidate(raw_name, raw_mime, declared_size, max_size=MAX_UPLOAD_BYTES)
+    except StorageValidationError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+        cur = db.cursor()
+        cur.execute("SELECT id FROM projects WHERE id = ? AND organization_id = ?", (project_id, g.org_id))
+        if not cur.fetchone():
+            return jsonify({"error": "Project not found"}), 404
+        _ensure_project_resources_table(db)
+        if folder_id:
+            cur.execute("""
+                SELECT id FROM project_resource_folders
+                WHERE id = ? AND project_id = ? AND organization_id = ?
+            """, (folder_id, project_id, g.org_id))
+            if not cur.fetchone():
+                return jsonify({"error": "Folder not found in this project"}), 404
+
+    resource_id = str(uuid.uuid4())
+    folder_segment = f"{folder_id}-{resource_id}" if folder_id else resource_id
+    storage_key = build_object_key(g.org_id, project_id, file_name, folder_segment)
+    expires_in = 3600
+    upload_url = storage_service.generate_presigned_upload_url(storage_key, content_type=file_type, expires_seconds=expires_in)
+    if not upload_url:
+        return jsonify({"error": "Unable to generate upload URL", "fallback": True}), 503
+
+    now = int(time.time())
+    upload_token = jwt.encode({
+        "purpose": "project_resource_upload",
+        "resource_id": resource_id,
+        "org_id": g.org_id,
+        "project_id": project_id,
+        "folder_id": folder_id,
+        "file_name": file_name,
+        "file_type": file_type,
+        "storage_key": storage_key,
+        "sub": g.user_id,
+        "iat": now,
+        "exp": now + expires_in,
+    }, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+    return jsonify({
+        "upload_url": upload_url,
+        "upload_token": upload_token,
+        "resource_id": resource_id,
+        "object_key": storage_key,
+        "content_type": file_type,
+        "expires_in": expires_in,
+    })
+
+
+@app.route("/api/admin/projects/<project_id>/resources/complete", methods=["POST"])
+@require_admin_auth
+def complete_project_resource_upload(project_id):
+    if g.role != "admin":
+        return jsonify({"error": "Tenant administrator access required"}), 403
+    if not storage_service.is_enabled:
+        return jsonify({"error": "Direct storage upload is not enabled"}), 503
+
+    data = request.get_json(silent=True) or {}
+    upload_token = data.get("upload_token")
+    if not upload_token:
+        return jsonify({"error": "upload_token is required"}), 400
+
+    try:
+        claims = jwt.decode(upload_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "Upload session expired. Please retry."}), 400
+    except jwt.InvalidTokenError:
+        return jsonify({"error": "Invalid upload token"}), 400
+
+    if (
+        claims.get("purpose") != "project_resource_upload"
+        or claims.get("org_id") != g.org_id
+        or claims.get("project_id") != project_id
+    ):
+        return jsonify({"error": "Upload token does not match this project"}), 403
+
+    storage_key = claims.get("storage_key") or ""
+    head = storage_service.head_object(storage_key)
+    if not head:
+        return jsonify({"error": "Uploaded file was not found in storage"}), 400
+
+    file_size = int(head.get("ContentLength") or 0)
+    storage_reference = storage_service.reference_for(storage_key)
+    if file_size <= 0 or file_size > MAX_UPLOAD_BYTES:
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Files must be 2 GB or smaller"}), 413 if file_size > MAX_UPLOAD_BYTES else 400
+
+    resource_id = claims["resource_id"]
+    folder_id = claims.get("folder_id")
+    file_name = claims["file_name"]
+    file_type = claims["file_type"]
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    try:
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            cur = db.cursor()
+            if not cur.execute("SELECT id FROM projects WHERE id = ? AND organization_id = ?", (project_id, g.org_id)).fetchone():
+                _delete_storage_reference(storage_reference)
+                return jsonify({"error": "Project not found"}), 404
+            _ensure_project_resources_table(db)
+            if folder_id and not cur.execute(
+                "SELECT id FROM project_resource_folders WHERE id = ? AND project_id = ? AND organization_id = ?",
+                (folder_id, project_id, g.org_id),
+            ).fetchone():
+                folder_id = None
+            cur.execute("""
+                INSERT INTO project_resources
+                    (id, organization_id, project_id, folder_id, file_name, file_size, file_type, file_path, uploaded_by, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (resource_id, g.org_id, project_id, folder_id, file_name, file_size,
+                  file_type, storage_reference, None, created_at))
+            db.commit()
+    except Exception:
+        app.logger.exception("Unable to finalize project resource upload")
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Unable to save project resource"}), 500
+
+    return jsonify({
+        "success": True,
+        "resource": {
+            "id": resource_id,
+            "project_id": project_id,
+            "folder_id": folder_id,
+            "file_name": file_name,
+            "file_size": file_size,
+            "file_type": file_type,
+            "created_at": created_at,
+        },
+    }), 201
 
 @app.route("/api/admin/projects/<project_id>/resources/<resource_id>", methods=["DELETE"])
 @require_admin_auth
@@ -1427,10 +1947,13 @@ def manage_teams():
             cur.execute("SELECT id, organization_id, project_id, name FROM student_teams WHERE organization_id = ?", (g.org_id,))
         teams = [dict(row) for row in cur.fetchall()]
         
-        # Count members and files
+        # Count members, online members, and files
+        now_utc = datetime.now(timezone.utc)
         for team in teams:
-            cur.execute("SELECT COUNT(*) as count FROM students WHERE team_id = ? AND organization_id = ?", (team['id'], g.org_id))
-            team['members_count'] = cur.fetchone()['count']
+            cur.execute("SELECT last_seen_at FROM students WHERE team_id = ? AND organization_id = ?", (team['id'], g.org_id))
+            student_rows = cur.fetchall()
+            team['members_count'] = len(student_rows)
+            team['online_count'] = sum(1 for row in student_rows if _is_student_online(row['last_seen_at'], now_utc))
             
             cur.execute("SELECT COUNT(*) as count FROM student_files WHERE team_id = ? AND organization_id = ?", (team['id'], g.org_id))
             team['files_count'] = cur.fetchone()['count']
@@ -1461,9 +1984,63 @@ def admin_create_student():
 
 
 def _delete_team_records(cur, team_id):
+    _ensure_project_management_tables(cur.connection)
+
     cur.execute("SELECT file_path FROM student_files WHERE team_id = ?", (team_id,))
     file_paths = [row[0] for row in cur.fetchall() if row[0]]
+
+    cur.execute("SELECT id FROM work_packages WHERE team_id = ?", (team_id,))
+    wp_ids = [row[0] for row in cur.fetchall()]
+
+    act_ids = []
+    if wp_ids:
+        wp_placeholders = ",".join("?" for _ in wp_ids)
+        cur.execute(f"SELECT id FROM activities WHERE work_package_id IN ({wp_placeholders})", wp_ids)
+        act_ids = [row[0] for row in cur.fetchall()]
+
+    task_id_set = {
+        row[0] for row in cur.execute("SELECT id FROM project_tasks WHERE team_id = ?", (team_id,)).fetchall()
+    }
+    if act_ids:
+        act_placeholders = ",".join("?" for _ in act_ids)
+        task_id_set.update(
+            row[0] for row in cur.execute(f"SELECT id FROM project_tasks WHERE activity_id IN ({act_placeholders})", act_ids).fetchall()
+        )
+    task_ids = list(task_id_set)
+
+    # Cascade-delete project dependencies tied to this team, its work packages, activities, or tasks
+    cur.execute(
+        "DELETE FROM project_dependencies WHERE request_from_team_id = ? OR to_task_id = ?",
+        (team_id, f"TEAM_{team_id}"),
+    )
+    if wp_ids:
+        wp_placeholders = ",".join("?" for _ in wp_ids)
+        cur.execute(f"DELETE FROM project_dependencies WHERE request_from_wp_id IN ({wp_placeholders})", wp_ids)
+    if act_ids:
+        act_placeholders = ",".join("?" for _ in act_ids)
+        cur.execute(f"DELETE FROM project_dependencies WHERE request_from_act_id IN ({act_placeholders})", act_ids)
+    if task_ids:
+        task_placeholders = ",".join("?" for _ in task_ids)
+        cur.execute(
+            f"DELETE FROM project_dependencies WHERE from_task_id IN ({task_placeholders}) OR to_task_id IN ({task_placeholders})",
+            task_ids + task_ids,
+        )
+
+    # Cascade-delete deliverables, tasks, activities, and work packages
+    cur.execute("DELETE FROM project_deliverables WHERE team_id = ?", (team_id,))
+    if task_ids:
+        task_placeholders = ",".join("?" for _ in task_ids)
+        cur.execute(f"DELETE FROM project_deliverables WHERE task_id IN ({task_placeholders})", task_ids)
+        cur.execute(f"DELETE FROM project_tasks WHERE id IN ({task_placeholders})", task_ids)
+    cur.execute("DELETE FROM project_tasks WHERE team_id = ?", (team_id,))
+    if wp_ids:
+        wp_placeholders = ",".join("?" for _ in wp_ids)
+        cur.execute(f"DELETE FROM activities WHERE work_package_id IN ({wp_placeholders})", wp_ids)
+    cur.execute("DELETE FROM work_packages WHERE team_id = ?", (team_id,))
+
+    # Cascade-delete files, folders, students, and the team record itself
     cur.execute("DELETE FROM student_files WHERE team_id = ?", (team_id,))
+    cur.execute("DELETE FROM student_file_folders WHERE team_id = ?", (team_id,))
     cur.execute("DELETE FROM students WHERE team_id = ?", (team_id,))
     cur.execute("DELETE FROM student_teams WHERE id = ?", (team_id,))
     return file_paths
@@ -1481,15 +2058,80 @@ def update_team(team_id):
     if not name: return jsonify({"error": "Name required"}), 400
     with sqlite3.connect(DB_PATH) as db:
         cur = db.cursor()
+        cur.execute("SELECT project_id FROM student_teams WHERE id = ? AND organization_id = ?", (team_id, g.org_id))
+        existing_team = cur.fetchone()
+        if not existing_team:
+            return jsonify({"error": "Team not found"}), 404
+        old_project_id = existing_team[0]
+
         if project_id:
             cur.execute("SELECT id FROM projects WHERE id = ? AND organization_id = ?", (project_id, g.org_id))
             if not cur.fetchone():
                 return jsonify({"error": "Project not found"}), 404
             cur.execute("UPDATE student_teams SET name = ?, project_id = ? WHERE id = ? AND organization_id = ?", (name, project_id, team_id, g.org_id))
+            if str(project_id) != str(old_project_id):
+                _ensure_project_management_tables(db)
+                cur.execute("SELECT id FROM work_packages WHERE team_id = ? AND organization_id = ?", (team_id, g.org_id))
+                wp_ids = [row[0] for row in cur.fetchall()]
+                act_ids = []
+                if wp_ids:
+                    wp_placeholders = ",".join("?" for _ in wp_ids)
+                    cur.execute(
+                        f"SELECT id FROM activities WHERE work_package_id IN ({wp_placeholders}) AND organization_id = ?",
+                        wp_ids + [g.org_id],
+                    )
+                    act_ids = [row[0] for row in cur.fetchall()]
+                task_ids = [
+                    row[0]
+                    for row in cur.execute(
+                        "SELECT id FROM project_tasks WHERE team_id = ? AND organization_id = ?",
+                        (team_id, g.org_id),
+                    ).fetchall()
+                ]
+                # Remove cross-team dependencies tied to the old project so they don't dangle across projects
+                cur.execute(
+                    "DELETE FROM project_dependencies WHERE organization_id = ? AND project_id = ? AND (request_from_team_id = ? OR to_task_id = ?)",
+                    (g.org_id, old_project_id, team_id, f"TEAM_{team_id}"),
+                )
+                if wp_ids:
+                    wp_placeholders = ",".join("?" for _ in wp_ids)
+                    cur.execute(
+                        f"DELETE FROM project_dependencies WHERE organization_id = ? AND project_id = ? AND request_from_wp_id IN ({wp_placeholders})",
+                        [g.org_id, old_project_id] + wp_ids,
+                    )
+                if act_ids:
+                    act_placeholders = ",".join("?" for _ in act_ids)
+                    cur.execute(
+                        f"DELETE FROM project_dependencies WHERE organization_id = ? AND project_id = ? AND request_from_act_id IN ({act_placeholders})",
+                        [g.org_id, old_project_id] + act_ids,
+                    )
+                if task_ids:
+                    task_placeholders = ",".join("?" for _ in task_ids)
+                    cur.execute(
+                        f"DELETE FROM project_dependencies WHERE organization_id = ? AND project_id = ? AND (from_task_id IN ({task_placeholders}) OR to_task_id IN ({task_placeholders}))",
+                        [g.org_id, old_project_id] + task_ids + task_ids,
+                    )
+
+                cur.execute(
+                    "UPDATE work_packages SET project_id = ? WHERE team_id = ? AND organization_id = ?",
+                    (project_id, team_id, g.org_id),
+                )
+                if wp_ids:
+                    wp_placeholders = ",".join("?" for _ in wp_ids)
+                    cur.execute(
+                        f"UPDATE activities SET project_id = ? WHERE organization_id = ? AND work_package_id IN ({wp_placeholders})",
+                        [project_id, g.org_id] + wp_ids,
+                    )
+                cur.execute(
+                    "UPDATE project_tasks SET project_id = ? WHERE team_id = ? AND organization_id = ?",
+                    (project_id, team_id, g.org_id),
+                )
+                cur.execute(
+                    "UPDATE project_deliverables SET project_id = ? WHERE team_id = ? AND organization_id = ?",
+                    (project_id, team_id, g.org_id),
+                )
         else:
             cur.execute("UPDATE student_teams SET name = ? WHERE id = ? AND organization_id = ?", (name, team_id, g.org_id))
-        if cur.rowcount == 0:
-            return jsonify({"error": "Team not found"}), 404
         db.commit()
     return jsonify({"success": True})
 
@@ -1511,14 +2153,24 @@ def delete_team(team_id):
 @require_admin_auth
 def get_students():
     team_id = request.args.get("team_id")
+    now_utc = datetime.now(timezone.utc)
     with sqlite3.connect(DB_PATH) as db:
         db.row_factory = sqlite3.Row
         cur = db.cursor()
         if team_id:
-            cur.execute("SELECT id, team_id, email, name FROM students WHERE team_id = ? AND organization_id = ?", (team_id, g.org_id))
+            cur.execute("SELECT id, team_id, email, name, last_seen_at FROM students WHERE team_id = ? AND organization_id = ?", (team_id, g.org_id))
         else:
-            cur.execute("SELECT id, team_id, email, name FROM students WHERE organization_id = ?", (g.org_id,))
-        return jsonify([dict(row) for row in cur.fetchall()])
+            cur.execute("SELECT id, team_id, email, name, last_seen_at FROM students WHERE organization_id = ?", (g.org_id,))
+        return jsonify([
+            {
+                "id": row["id"],
+                "team_id": row["team_id"],
+                "email": row["email"],
+                "name": row["name"],
+                "is_online": _is_student_online(row["last_seen_at"], now_utc),
+            }
+            for row in cur.fetchall()
+        ])
 
 @app.route("/api/admin/students/<student_id>", methods=["PUT", "DELETE"])
 @require_admin_auth
@@ -1709,7 +2361,10 @@ def verify_student_otp():
             db.commit()
             return jsonify({"error": "Login code expired. Request a new code."}), 401
             
-        cur.execute("UPDATE students SET otp_code = NULL, otp_expiry = NULL WHERE email = ?", (email,))
+        cur.execute(
+            "UPDATE students SET otp_code = NULL, otp_expiry = NULL, last_seen_at = ? WHERE email = ?",
+            (_utc_now_iso(), email),
+        )
         if cur.rowcount != 1:
             db.rollback()
             return jsonify({"error": "Login code already used. Request a new code."}), 401
@@ -2044,15 +2699,207 @@ def download_student_project_resource(resource_id):
         return jsonify({"error": "Project resource not found"}), 404
     return _send_project_resource(resource["project_id"], resource_id, g.org_id)
 
+def _resolve_file_upload_context(db, requested_team_id=None, folder_id=None):
+    cur = db.cursor()
+    if g.role == "student":
+        cur.execute(
+            """
+            SELECT s.team_id, s.email, s.organization_id, t.project_id
+            FROM students s
+            JOIN student_teams t ON t.id = s.team_id AND t.organization_id = s.organization_id
+            WHERE s.id = ? AND s.organization_id = ?
+            """,
+            (g.student_id, g.org_id),
+        )
+        row = cur.fetchone()
+        if not row or (requested_team_id and str(requested_team_id) != str(row[0])):
+            return None, ("Student not found", 404)
+        team_id, uploader_email, org_id, project_id = row[0], row[1], row[2], row[3]
+    else:
+        team_id = _get_accessible_team_id(db, requested_team_id)
+        if not team_id:
+            return None, ("Team not found", 404)
+        team_row = cur.execute(
+            "SELECT project_id FROM student_teams WHERE id = ? AND organization_id = ?",
+            (team_id, g.org_id),
+        ).fetchone()
+        if not team_row:
+            return None, ("Team not found", 404)
+        project_id = team_row[0]
+        org_id = g.org_id
+        if g.role == "teacher":
+            prof_row = cur.execute(
+                "SELECT email FROM professors WHERE id = ? AND organization_id = ?",
+                (g.student_id, g.org_id),
+            ).fetchone()
+            uploader_email = prof_row[0] if prof_row and prof_row[0] else f"teacher:{g.student_id}"
+        else:
+            uploader_email = "admin"
+
+    if folder_id:
+        if not cur.execute(
+            "SELECT 1 FROM student_file_folders WHERE id = ? AND team_id = ? AND organization_id = ?",
+            (folder_id, team_id, org_id),
+        ).fetchone():
+            return None, ("Folder not found", 404)
+
+    return {
+        "team_id": team_id,
+        "uploader_email": uploader_email,
+        "org_id": org_id,
+        "project_id": project_id,
+    }, None
+
+
+@app.route("/api/students/files/presign", methods=["POST"])
+@require_student_auth
+def presign_student_file_upload():
+    if not storage_service.is_enabled:
+        return jsonify({"error": "Direct storage upload is not enabled", "fallback": True}), 503
+
+    data = request.get_json(silent=True) or {}
+    raw_name = data.get("file_name") or data.get("filename") or ""
+    raw_mime = data.get("file_type") or data.get("content_type") or ""
+    raw_size = data.get("file_size")
+    folder_id = (data.get("folder_id") or "").strip() or None
+    req_team = request.args.get("team_id") or data.get("team_id")
+
+    try:
+        declared_size = int(raw_size)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Valid file_size is required"}), 400
+
+    try:
+        safe_filename, file_type = validate_upload_candidate(raw_name, raw_mime, declared_size, max_size=MAX_UPLOAD_BYTES)
+    except StorageValidationError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+        ctx, err = _resolve_file_upload_context(db, requested_team_id=req_team, folder_id=folder_id)
+    if err:
+        return jsonify({"error": err[0]}), err[1]
+
+    file_id = str(uuid.uuid4())
+    folder_segment = f"{folder_id}-{file_id}" if folder_id else file_id
+    storage_key = build_object_key(ctx["org_id"], ctx["team_id"], safe_filename, folder_segment)
+    expires_in = 3600
+    upload_url = storage_service.generate_presigned_upload_url(storage_key, content_type=file_type, expires_seconds=expires_in)
+    if not upload_url:
+        return jsonify({"error": "Unable to generate upload URL", "fallback": True}), 503
+
+    now = int(time.time())
+    upload_token = jwt.encode({
+        "purpose": "student_file_upload",
+        "file_id": file_id,
+        "org_id": ctx["org_id"],
+        "team_id": ctx["team_id"],
+        "project_id": ctx["project_id"],
+        "folder_id": folder_id,
+        "file_name": safe_filename,
+        "file_type": file_type,
+        "storage_key": storage_key,
+        "uploaded_by": ctx["uploader_email"],
+        "sub": g.student_id,
+        "iat": now,
+        "exp": now + expires_in,
+    }, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+    return jsonify({
+        "upload_url": upload_url,
+        "upload_token": upload_token,
+        "file_id": file_id,
+        "object_key": storage_key,
+        "content_type": file_type,
+        "expires_in": expires_in,
+    })
+
+
+@app.route("/api/students/files/complete", methods=["POST"])
+@require_student_auth
+def complete_student_file_upload():
+    if not storage_service.is_enabled:
+        return jsonify({"error": "Direct storage upload is not enabled"}), 503
+
+    data = request.get_json(silent=True) or {}
+    upload_token = data.get("upload_token")
+    if not upload_token:
+        return jsonify({"error": "upload_token is required"}), 400
+
+    try:
+        claims = jwt.decode(upload_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "Upload session expired. Please retry."}), 400
+    except jwt.InvalidTokenError:
+        return jsonify({"error": "Invalid upload token"}), 400
+
+    if (
+        claims.get("purpose") != "student_file_upload"
+        or claims.get("org_id") != g.org_id
+        or str(claims.get("sub")) != str(g.student_id)
+    ):
+        return jsonify({"error": "Upload token does not match current user"}), 403
+
+    storage_key = claims.get("storage_key") or ""
+    head = storage_service.head_object(storage_key)
+    if not head:
+        return jsonify({"error": "Uploaded file was not found in storage"}), 400
+
+    file_size = int(head.get("ContentLength") or 0)
+    storage_reference = storage_service.reference_for(storage_key)
+    if file_size <= 0 or file_size > MAX_UPLOAD_BYTES:
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Files must be 2 GB or smaller"}), 413 if file_size > MAX_UPLOAD_BYTES else 400
+
+    file_id = claims["file_id"]
+    team_id = claims["team_id"]
+    folder_id = claims.get("folder_id")
+    safe_filename = claims["file_name"]
+    file_type = claims["file_type"]
+    uploader_email = claims["uploaded_by"]
+    org_id = claims["org_id"]
+    uploaded_at = datetime.now(timezone.utc).isoformat()
+
+    try:
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            ctx, err = _resolve_file_upload_context(db, requested_team_id=team_id, folder_id=folder_id)
+            if err:
+                _delete_storage_reference(storage_reference)
+                return jsonify({"error": err[0]}), err[1]
+            cur = db.cursor()
+            cur.execute("""
+                INSERT INTO student_files
+                    (id, team_id, file_name, file_size, file_type, file_path, uploaded_by, organization_id, folder_id, uploaded_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (file_id, ctx["team_id"], safe_filename, file_size, file_type, storage_reference, uploader_email, org_id, folder_id, uploaded_at))
+            db.commit()
+            g.broadcast_project_id = ctx["project_id"]
+    except Exception:
+        app.logger.exception("Unable to finalize student file upload")
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Unable to save file metadata"}), 500
+
+    return jsonify({
+        "success": True,
+        "file": {
+            "id": file_id,
+            "file_name": safe_filename,
+            "file_size": file_size,
+            "file_type": file_type,
+            "folder_id": folder_id,
+            "uploaded_at": uploaded_at,
+        },
+    })
+
+
 @app.route("/api/students/files", methods=["POST"])
 @require_student_auth
 def upload_student_file():
-    student_id = g.student_id
     if 'file' not in request.files:
         return jsonify({"error": "No file part"}), 400
 
     file = request.files['file']
-    folder_id = request.form.get('folder_id')
+    folder_id = (request.form.get('folder_id') or "").strip() or None
+    req_team = request.args.get('team_id') or request.form.get('team_id')
     uploaded_filename = file.filename
     if not uploaded_filename:
         return jsonify({"error": "No selected file"}), 400
@@ -2061,32 +2908,43 @@ def upload_student_file():
         file.stream.seek(0, 2)
         stream_size = file.stream.tell()
         file.stream.seek(0)
-        safe_filename, file_type = validate_upload_candidate(uploaded_filename, file.mimetype, stream_size)
+        safe_filename, file_type = validate_upload_candidate(uploaded_filename, file.mimetype, stream_size, max_size=MAX_UPLOAD_BYTES)
     except StorageValidationError as exc:
         return jsonify({"error": str(exc)}), 400
+
+    with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+        ctx, err = _resolve_file_upload_context(db, requested_team_id=req_team, folder_id=folder_id)
+    if err:
+        return jsonify({"error": err[0]}), err[1]
+
+    if stream_size > MAX_UPLOAD_BYTES:
+        return jsonify({"error": "Files must be 2 GB or smaller"}), 413
+
     file_id = str(uuid.uuid4())
-    folder_id = (folder_id or "").strip() or None
-
-    with sqlite3.connect(DB_PATH) as db:
-        cur = db.cursor()
-        cur.execute("SELECT team_id, email, organization_id FROM students WHERE id = ? AND organization_id = ?", (g.student_id, g.org_id))
-        student_info = cur.fetchone()
-        if not student_info:
-            return jsonify({"error": "Student not found"}), 404
-        if folder_id and not cur.execute("SELECT 1 FROM student_file_folders WHERE id = ? AND team_id = ? AND organization_id = ?", (folder_id, student_info[0], student_info[2])).fetchone():
-            return jsonify({"error": "Folder not found"}), 404
-
-        file_bytes = file.read()
-        file_size = len(file_bytes)
-        if file_size > MAX_UPLOAD_BYTES:
-            return jsonify({"error": "Files must be 250 MB or smaller"}), 413
-        storage_key = build_object_key(g.org_id, student_info[0], safe_filename, folder_id or file_id)
-        storage_reference = storage_service.upload_bytes(storage_key, file_bytes, file_type, {"org_id": g.org_id, "team_id": student_info[0], "uploaded_by": student_info[1]})
-        cur.execute("""
-            INSERT INTO student_files (id, team_id, file_name, file_size, file_type, file_path, uploaded_by, organization_id, folder_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (file_id, student_info[0], safe_filename, file_size, file_type, storage_reference, student_info[1], student_info[2], folder_id))
-        db.commit()
+    folder_segment = f"{folder_id}-{file_id}" if folder_id else file_id
+    storage_key = build_object_key(ctx["org_id"], ctx["team_id"], safe_filename, folder_segment)
+    storage_reference = None
+    try:
+        storage_reference = storage_service.upload_fileobj(
+            storage_key,
+            file.stream,
+            file_type,
+            {"org_id": ctx["org_id"], "team_id": ctx["team_id"], "uploaded_by": ctx["uploader_email"]},
+        )
+        uploaded_at = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(DB_PATH, timeout=5.0) as db:
+            cur = db.cursor()
+            cur.execute("""
+                INSERT INTO student_files
+                    (id, team_id, file_name, file_size, file_type, file_path, uploaded_by, organization_id, folder_id, uploaded_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (file_id, ctx["team_id"], safe_filename, stream_size, file_type, storage_reference, ctx["uploader_email"], ctx["org_id"], folder_id, uploaded_at))
+            db.commit()
+        g.broadcast_project_id = ctx["project_id"]
+    except Exception:
+        app.logger.exception("Unable to save student file")
+        _delete_storage_reference(storage_reference)
+        return jsonify({"error": "Unable to save file"}), 500
 
     return jsonify({"success": True})
 
@@ -2326,9 +3184,18 @@ def revoke_session():
     except jwt.InvalidTokenError:
         return jsonify({"success": True})
     session_id = payload.get("sid")
-    if session_id:
+    role = payload.get("role")
+    student_sub = payload.get("sub")
+    org_id = payload.get("organization_id")
+    if session_id or (role == "student" and student_sub):
         with sqlite3.connect(DB_PATH) as db:
-            db.execute("DELETE FROM academic_sessions WHERE id = ?", (session_id,))
+            if session_id:
+                db.execute("DELETE FROM academic_sessions WHERE id = ?", (session_id,))
+            if role == "student" and student_sub:
+                if org_id:
+                    db.execute("UPDATE students SET last_seen_at = NULL WHERE id = ? AND organization_id = ?", (str(student_sub), org_id))
+                else:
+                    db.execute("UPDATE students SET last_seen_at = NULL WHERE id = ?", (str(student_sub),))
     return jsonify({"success": True})
 
 
@@ -2412,10 +3279,18 @@ def get_project_work_packages(project_id):
     team_id = request.args.get("team_id")
     with sqlite3.connect(DB_PATH) as db:
         db.row_factory = sqlite3.Row
-        query = "SELECT * FROM work_packages WHERE project_id = ? AND organization_id = ?"
+        query = """
+            SELECT wp.*
+            FROM work_packages wp
+            INNER JOIN student_teams t
+                ON t.id = wp.team_id
+               AND t.project_id = wp.project_id
+               AND t.organization_id = wp.organization_id
+            WHERE wp.project_id = ? AND wp.organization_id = ?
+        """
         params = [project_id, g.org_id]
         if team_id:
-            query += " AND team_id = ?"
+            query += " AND wp.team_id = ?"
             params.append(team_id)
         wps = [dict(row) for row in db.execute(query, params).fetchall()]
         return jsonify({"work_packages": wps})
@@ -2456,10 +3331,17 @@ def get_project_activities(project_id):
         db.row_factory = sqlite3.Row
         query = """
             SELECT a.* FROM activities a
-            JOIN work_packages wp ON wp.id = a.work_package_id
-            WHERE a.project_id = ? AND a.organization_id = ? AND wp.organization_id = ?
+            INNER JOIN work_packages wp
+                ON wp.id = a.work_package_id
+               AND wp.project_id = a.project_id
+               AND wp.organization_id = a.organization_id
+            INNER JOIN student_teams t
+                ON t.id = wp.team_id
+               AND t.project_id = wp.project_id
+               AND t.organization_id = wp.organization_id
+            WHERE a.project_id = ? AND a.organization_id = ?
         """
-        params = [project_id, g.org_id, g.org_id]
+        params = [project_id, g.org_id]
         if team_id:
             query += " AND wp.team_id = ?"
             params.append(team_id)
@@ -3105,6 +3987,7 @@ def stream_events():
         "sid": ticket_data["session_id"],
         "role": ticket_data["role"],
         "organization_id": ticket_data["organization_id"],
+        "sub": ticket_data["student_id"],
     }
     if not _touch_session(session_payload):
         return jsonify({"error": "Session expired"}), 401
@@ -3156,37 +4039,38 @@ def after_request_broadcast(response):
         if request.method in ["POST", "PUT", "DELETE"] and response.status_code == 200:
             if "/api/projects/" in request.path or "/api/students/" in request.path:
                 parts = request.path.split("/")
-                project_id = None
-                if "projects" in parts:
-                    idx = parts.index("projects")
-                    if len(parts) > idx + 1:
-                        project_id = parts[idx+1]
-                
-                if not project_id and hasattr(g, 'student_id') and hasattr(g, 'org_id'):
-                    with sqlite3.connect(DB_PATH) as db:
-                        cur = db.cursor()
-                        cur.execute("SELECT t.project_id FROM students s JOIN student_teams t ON s.team_id = t.id WHERE s.id = ? AND s.organization_id = ?", (g.student_id, g.org_id))
-                        row = cur.fetchone()
-                        if row:
-                            project_id = row[0]
-                
-                if project_id and hasattr(g, 'org_id'):
-                    collection = None
-                    for col in ["tasks", "dependencies", "work_packages", "activities", "files", "file-folders"]:
-                        if col in parts:
-                            collection = col
-                            break
-                    if collection:
-                        client_id = request.headers.get('X-Client-ID')
-                        realtime_manager.broadcast(g.org_id, project_id, "COLLECTION_MUTATED", {"collection": collection}, exclude_client_id=client_id)
-                        
-                        # Generate some intelligent notifications based on the request
-                        if collection == "dependencies" and request.method == "POST":
-                            realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "New Dependency Request", "message": "A team has requested a new dependency."}, exclude_client_id=client_id)
-                        elif collection == "dependencies" and request.method == "PUT":
-                            realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "Dependency Updated", "message": "A dependency status has been updated."}, exclude_client_id=client_id)
-                        elif collection == "files" and request.method == "POST":
-                            realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "Deliverable Uploaded", "message": "A new deliverable was uploaded."}, exclude_client_id=client_id)
+                if "presign" not in parts:
+                    project_id = getattr(g, "broadcast_project_id", None)
+                    if not project_id and "projects" in parts:
+                        idx = parts.index("projects")
+                        if len(parts) > idx + 1:
+                            project_id = parts[idx+1]
+                    
+                    if not project_id and hasattr(g, 'student_id') and hasattr(g, 'org_id'):
+                        with sqlite3.connect(DB_PATH) as db:
+                            cur = db.cursor()
+                            cur.execute("SELECT t.project_id FROM students s JOIN student_teams t ON s.team_id = t.id WHERE s.id = ? AND s.organization_id = ?", (g.student_id, g.org_id))
+                            row = cur.fetchone()
+                            if row:
+                                project_id = row[0]
+                    
+                    if project_id and hasattr(g, 'org_id'):
+                        collection = None
+                        for col in ["tasks", "dependencies", "work_packages", "activities", "files", "file-folders"]:
+                            if col in parts:
+                                collection = col
+                                break
+                        if collection:
+                            client_id = request.headers.get('X-Client-ID')
+                            realtime_manager.broadcast(g.org_id, project_id, "COLLECTION_MUTATED", {"collection": collection}, exclude_client_id=client_id)
+                            
+                            # Generate some intelligent notifications based on the request
+                            if collection == "dependencies" and request.method == "POST":
+                                realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "New Dependency Request", "message": "A team has requested a new dependency."}, exclude_client_id=client_id)
+                            elif collection == "dependencies" and request.method == "PUT":
+                                realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "Dependency Updated", "message": "A dependency status has been updated."}, exclude_client_id=client_id)
+                            elif collection == "files" and request.method == "POST":
+                                realtime_manager.broadcast(g.org_id, project_id, "NOTIFICATION", {"title": "Deliverable Uploaded", "message": "A new deliverable was uploaded."}, exclude_client_id=client_id)
     except Exception:
         app.logger.exception("Unable to process realtime broadcast")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -3194,9 +4078,19 @@ def after_request_broadcast(response):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(), microphone=(), payment=()")
     response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    if request.path in ["/admin", "/sundeck-admin"] or request.path.startswith("/api/"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
     if request.path.startswith("/assets/") or request.path in ["/favicon.ico", "/robots.txt", "/sitemap.xml", "/i18n.js"]:
         response.headers["Cache-Control"] = "public, max-age=86400"
-    elif response.mimetype == "text/html" or request.path in ["/", "/legal", "/student-portal", "/teacher-portal", "/admin", "/sundeck-admin"]:
+    elif request.path in [
+        "/",
+        "/legal",
+        "/projektplan-generator",
+        "/trello-alternative-schule-dsgvo",
+        "/projektarbeit-hochschule-schule",
+    ]:
+        response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+    elif request.path.startswith("/api/") or response.mimetype == "text/html" or request.path in ["/student-portal", "/teacher-portal", "/admin", "/sundeck-admin"]:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
@@ -3236,8 +4130,8 @@ def handle_not_found(e):
 @app.errorhandler(413)
 def handle_payload_too_large(e):
     if request.path.startswith("/api/"):
-        return jsonify({"error": "Uploaded file exceeds maximum allowed size (250 MB)"}), 413
-    return "File too large (maximum 250 MB allowed)", 413
+        return jsonify({"error": "Uploaded file exceeds maximum allowed size (2 GB)"}), 413
+    return "File too large (maximum 2 GB allowed)", 413
 
 
 @app.errorhandler(429)

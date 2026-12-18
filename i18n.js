@@ -5,9 +5,9 @@
     const TRANSLATIONS = {
         de: {
             'Academic Hub': 'Academic Hub',
-            'Student Portal': 'Studentenportal',
-            'Teacher Portal': 'Lehrerportal',
-            'Tenant Admin': 'Mandanten-Admin',
+            'Student Portal': 'Studierendenportal',
+            'Teacher Portal': 'Dozentenportal',
+            'Tenant Admin': 'Hochschul-Administration',
             'System Admin Login': 'System-Admin-Anmeldung',
             'Authorized personnel only': 'Nur autorisiertes Personal',
             'System Admin': 'System-Admin',
@@ -49,9 +49,6 @@
             'Secure Academic Workspace': 'Sicherer akademischer Workspace',
             'Enterprise-grade collaboration platform for University project deliverables. Fully GDPR compliant, secure, and isolated from core CRM environments.': 'Unternehmensgerechte Kollaborationsplattform für Universitäts-Projektleistungen. Vollständig DSGVO-konform, sicher und von den Kern-CRM-Umgebungen getrennt.',
             'Access Portal': 'Portal öffnen',
-            'Student Portal': 'Studentenportal',
-            'Teacher Portal': 'Lehrerportal',
-            'Tenant Admin': 'Mandanten-Admin',
             'Access Admin': 'Admin öffnen',
             'GDPR Compliance Notice:': 'DSGVO-Hinweis:',
             'This academic portal uses essential cookies and secure tokens solely for authentication and session management. By continuing to use this service, you consent to our data processing terms.': 'Dieses akademische Portal verwendet ausschließlich essenzielle Cookies und sichere Tokens für Authentifizierung und Sitzungsverwaltung. Durch die weitere Nutzung stimmen Sie unseren Datenschutzbedingungen zu.',
@@ -104,8 +101,11 @@
         },
         en: {
             'Academic Hub': 'Academic Hub',
+            'Studierendenportal': 'Student Portal',
             'Studentenportal': 'Student Portal',
+            'Dozentenportal': 'Teacher Portal',
             'Lehrerportal': 'Teacher Portal',
+            'Hochschul-Administration': 'Tenant Admin',
             'Mandanten-Admin': 'Tenant Admin',
             'System-Admin-Anmeldung': 'System Admin Login',
             'Nur autorisiertes Personal': 'Authorized personnel only',
@@ -597,6 +597,72 @@
         ,'Are you sure you want to permanently delete this file?': 'Möchten Sie diese Datei wirklich dauerhaft löschen?'
         ,'WARNING This task is a dependency for other tasks. Deleting this task will invalidate these dependencies and may unblock downstream work unexpectedly. Are you sure?': 'WARNUNG Diese Aufgabe ist eine Abhängigkeit für andere Aufgaben. Wenn Sie sie löschen, werden diese Abhängigkeiten ungültig und nachfolgende Arbeiten könnten unerwartet freigegeben werden. Möchten Sie fortfahren?'
         ,'0 file(s) uploaded successfully': '0 Datei(en) erfolgreich hochgeladen'
+        ,'System Operational': 'System aktiv'
+        ,'GDPR Compliant • EU Hosting • Multi-Tenant': 'DSGVO-konform • EU-Hosting • Mandantenfähig'
+        ,'Digital Project & Team Platform for': 'Digitale Projekt- & Teamplattform für'
+        ,'Universities and Schools': 'Hochschulen und Schulen'
+        ,'Organize university project work, work packages, milestones, and team dependencies securely in one place – fully GDPR compliant, tenant-isolated, and without tracking cookies.': 'Organisieren Sie universitäre Projektarbeiten, Arbeitspakete, Meilensteine und Team-Abhängigkeiten sicher an einem Ort – vollständig DSGVO-konform, mandantenseitig isoliert und ohne Tracking-Cookies.'
+        ,'Answers on data protection, access, and collaboration in the Sundeck Academic Hub.': 'Antworten rund um Datenschutz, Zugang und Zusammenarbeit im Sundeck Academic Hub.'
+        ,'Sign in securely with a one-time code, manage work packages and tasks, coordinate team dependencies, and upload project deliverables.': 'Sicher per Einmalcode anmelden, Arbeitspakete und Aufgaben pflegen, Team-Abhängigkeiten koordinieren und Projektergebnisse hochladen.'
+        ,'Access for professors and lecturers to supervise student teams, review milestones, and inspect submitted project files.': 'Zugang für Lehrende und Professoren zur Betreuung studentischer Teams, Prüfung von Meilensteinen und Einsicht in abgegebene Dateien.'
+        ,'Internal university administration for setting up projects, assigning students and teams, and managing compliance records.': 'Interne Verwaltung für Hochschulen zur Einrichtung von Projekten, Zuordnung von Studierenden und Teams sowie Pflege der Compliance-Daten.'
+        ,'Features & Security': 'Funktionen & Sicherheit'
+        ,'Built for Structured University Projects': 'Entwickelt für strukturierte Hochschulprojekte'
+        ,'Sundeck Academic Hub combines practical project management with the data protection and security requirements of German universities and schools.': 'Der Sundeck Academic Hub verbindet praxisnahes Projektmanagement mit den Datenschutz- und Sicherheitsanforderungen deutscher Hochschulen und Schulen.'
+        ,'Structured Project & Work Package Management': 'Strukturiertes Projekt- & Arbeitspaket-Management'
+        ,'Break complex semester projects into clear work packages, activities, and milestones. Track and coordinate dependencies across multiple student teams in one central workspace.': 'Gliedern Sie komplexe Semesterprojekte klar in Arbeitspakete (Work Packages), Aktivitäten und Meilensteine. Erkennen und koordinieren Sie Abhängigkeiten zwischen mehreren Projektteams direkt in einer zentralen Übersicht.'
+        ,'Role-Based Portals for Students, Lecturers & Administration': 'Rollenbasierte Portale für Studierende, Lehrende & Administration'
+        ,'Each user group works in a focused environment with clear permissions: students organize team deliverables, lecturers review submissions and progress, and admins manage isolated tenants.': 'Jede Nutzergruppe arbeitet in einer fokussierten Umgebung mit klaren Berechtigungen: Studierende organisieren Team-Deliverables, Lehrende prüfen Abgaben und Fortschritte, und Administratoren verwalten Projekte mandantengetrennt.'
+        ,'Passwordless One-Time Code Login (OTP) & GDPR-Compliant EU Hosting': 'Passwortlose Einmalcode-Anmeldung (OTP) & DSGVO-konformes EU-Hosting'
+        ,'Sign in with a time-limited 6-digit one-time code (OTP) without password risks, automatic session timeout, encrypted EU S3 file storage, and strict data minimization with zero tracking cookies.': 'Anmeldung per zeitlich befristetem 6-stelligen Einmalcode (OTP) ohne Passwortrisiken, automatische Sitzungsabmeldung, verschlüsselter S3-Dateispeicher in der EU und strikte Datenminimierung ganz ohne Tracking-Cookies.'
+        ,'Questions & Answers': 'Fragen & Antworten'
+        ,'Frequently Asked Questions (FAQ)': 'Häufig gestellte Fragen (FAQ)'
+        ,'What is the Sundeck Academic Hub?': 'Was ist der Sundeck Academic Hub?'
+        ,'The Sundeck Academic Hub is a digital project and team platform for universities and schools. Students, lecturers, and administrators use it to organize work packages, activities, milestones, team dependencies, and file submissions in one multi-tenant web application.': 'Der Sundeck Academic Hub ist eine digitale Projekt- und Teamplattform für Hochschulen und Schulen. Studierende, Lehrende und Administratoren organisieren damit Arbeitspakete, Aktivitäten, Meilensteine, Team-Abhängigkeiten und Dateiabgaben zentral in einer mandantenfähigen Webanwendung.'
+        ,'Is the Sundeck Academic Hub GDPR-compliant for German universities?': 'Ist der Sundeck Academic Hub DSGVO-konform für deutsche Hochschulen?'
+        ,'Yes. All databases, files, and fonts are hosted entirely within the European Union or self-hosted. The platform uses zero tracking cookies or external ad services, secures downloads via short-lived presigned URLs, and strictly isolates every university tenant.': 'Ja. Alle Datenbanken, Dateien und Schriftarten werden vollständig in der Europäischen Union bzw. selbst gehostet. Die Plattform verzichtet auf Tracking-Cookies und externe Werbedienste, schützt Uploads über zeitlich befristete signierte Links und trennt jede Hochschule strikt mandantenspezifisch.'
+        ,'How do students and lecturers sign in?': 'Wie melden sich Studierende und Lehrende an?'
+        ,'Authentication is passwordless via a cryptographically generated 6-digit one-time code (OTP) sent directly to the registered university email address. Each code is valid for 10 minutes and works alongside automatic inactivity sign-out to protect accounts.': 'Die Anmeldung erfolgt passwortlos über einen kryptografisch erzeugten 6-stelligen Einmalcode (OTP), der direkt an die hinterlegte Hochschul-E-Mail-Adresse gesendet wird. Der Code ist 10 Minuten gültig und schützt gemeinsam mit der automatischen Inaktivitätsabmeldung vor unbefugtem Zugriff.'
+        ,'How does collaboration work across project teams?': 'Wie funktioniert die Zusammenarbeit in Projektteams?'
+        ,'Within a project, teams organize tasks into work packages and activities, define milestones, request dependencies from other teams, and upload deliverables into structured team folders. Lecturers monitor overall project progress in the Teacher Portal.': 'Innerhalb eines Projekts strukturieren Teams ihre Aufgaben in Arbeitspakete und Aktivitäten, definieren Meilensteine, melden Abhängigkeiten zu anderen Teams an und laden Projektergebnisse geordnet in Team-Ordner hoch. Lehrende behalten über das Dozentenportal den gesamten Projektfortschritt im Blick.'
+        ,'How can universities or schools adopt the Sundeck Academic Hub?': 'Wie können Hochschulen oder Schulen den Sundeck Academic Hub einführen?'
+        ,'Educational institutions can have an isolated tenant provisioned through SUNDECK Consulting. Semester projects, lecturers, students, and project teams can then be created and managed directly through the Tenant Admin portal.': 'Bildungseinrichtungen können über SUNDECK Consulting einen eigenen, isolierten Mandanten einrichten lassen. Anschließend lassen sich Semesterprojekte, Dozenten, Studierende und Projektteams direkt über das Mandanten-Admin-Portal anlegen und verwalten.'
+        ,'Legal Notice': 'Impressum'
+        ,'GDPR': 'DSGVO'
+        ,'GDPR Rights': 'DSGVO-Rechte'
+        ,'Home': 'Startseite'
+        ,'Return to Academic Hub': 'Zurück zum Academic Hub'
+        ,'Legal Notice, Privacy & GDPR': 'Impressum, Datenschutz & DSGVO'
+        ,'Official SUNDECK Consulting Academic Hub Production Release': 'Offizielles SUNDECK Consulting Academic Hub Produktionssystem'
+        ,'© 2026 SUNDECK Consulting • Inhaber: Harald Düster. All rights reserved. Academic Hub.': '© 2026 SUNDECK Consulting • Inhaber: Harald Düster. Alle Rechte vorbehalten. Academic Hub.'
+        ,'© 2026 SUNDECK Consulting • Inhaber: Harald Düster. All rights reserved. Academic Hub Administration.': '© 2026 SUNDECK Consulting • Inhaber: Harald Düster. Alle Rechte vorbehalten. Academic Hub Administration.'
+        ,'Open Student Portal': 'Studierendenportal öffnen'
+        ,'Open Teacher Portal': 'Dozentenportal öffnen'
+        ,'Open Tenant Admin': 'Hochschul-Administration öffnen'
+        ,'Reviews & Testimonials': 'Erfahrungen & Bewertungen'
+        ,'What Students & Teams Say About Academic Hub': 'Was Studierende & Teams über Academic Hub sagen'
+        ,'Real feedback from active university and school projects – share your experience directly with other teams.': 'Echtes Feedback aus laufenden Hochschul- und Schulprojekten – teile deine Erfahrung direkt mit anderen Teams.'
+        ,'Write a Review': 'Bewertung schreiben'
+        ,'No reviews yet – be the first person to share your feedback!': 'Noch keine Bewertungen vorhanden – sei die erste Person, die Feedback teilt!'
+        ,'Your Rating *': 'Deine Bewertung *'
+        ,'Name *': 'Name *'
+        ,'Your full name': 'Dein Vor- und Nachname'
+        ,'Project / School / University (Optional)': 'Projekt / Schule / Hochschule (Optional)'
+        ,'e.g. Project Team / University of Applied Sciences': 'z. B. Projektteam / Realschule plus Untermosel'
+        ,'Review *': 'Bewertung *'
+        ,'How does Academic Hub help your project team?': 'Wie hilft dir der Academic Hub in deinem Projektteam?'
+        ,'Publish Review': 'Bewertung veröffentlichen'
+        ,'Publishing…': 'Wird veröffentlicht…'
+        ,'Thank you! Your review is now live.': 'Vielen Dank! Deine Bewertung ist jetzt live.'
+        ,'Please enter your name (2–80 characters).': 'Bitte gib deinen Namen ein (2–80 Zeichen).'
+        ,'Your review must be between 10 and 600 characters.': 'Deine Bewertung muss zwischen 10 und 600 Zeichen lang sein.'
+        ,'Too many reviews submitted in a short time. Please try again later.': 'Zu viele Bewertungen in kurzer Zeit. Bitte versuche es später erneut.'
+        ,'Could not save your review. Please try again.': 'Die Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.'
+        ,'Connection error while submitting your review. Please try again.': 'Verbindungsfehler beim Senden der Bewertung. Bitte versuche es erneut.'
+        ,'Close dialog': 'Dialog schließen'
+        ,'Project Plan Generator': 'Projektplan-Generator'
+        ,'GDPR Alternative': 'DSGVO-Alternative'
+        ,'Project Work Guide': 'Projektarbeit-Leitfaden'
     };
 
     const ENGLISH_TO_GERMAN = { ...TRANSLATIONS.de, ...EXTRA_TRANSLATIONS };
@@ -669,6 +735,17 @@
         return value;
     }
 
+    function isIgnoredTranslationNode(node) {
+        let current = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+        while (current && current.nodeType === Node.ELEMENT_NODE) {
+            if (current.hasAttribute('data-i18n-ignore') || current.hasAttribute('data-upload-progress')) {
+                return true;
+            }
+            current = current.parentElement;
+        }
+        return false;
+    }
+
     function applyTranslations() {
         const lang = getCurrentLang();
         document.documentElement.lang = lang;
@@ -689,7 +766,12 @@
                 return;
             }
 
-            if (node.nodeType !== Node.ELEMENT_NODE || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.tagName)) {
+            if (
+                node.nodeType !== Node.ELEMENT_NODE
+                || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.tagName)
+                || node.hasAttribute('data-i18n-ignore')
+                || node.hasAttribute('data-upload-progress')
+            ) {
                 return;
             }
 
@@ -719,9 +801,9 @@
 
         const current = getCurrentLang();
         host.innerHTML = `
-            <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shadow-sm">
-                <button type="button" data-lang="de" class="rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${current === 'de' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">Deutsch</button>
-                <button type="button" data-lang="en" class="rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${current === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">English</button>
+            <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 shadow-sm shrink-0">
+                <button type="button" data-lang="de" aria-label="Deutsch" class="min-h-[40px] sm:min-h-[36px] rounded-md px-3 py-2 text-xs font-semibold transition flex items-center justify-center ${current === 'de' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}"><span class="sm:hidden">DE</span><span class="hidden sm:inline">Deutsch</span></button>
+                <button type="button" data-lang="en" aria-label="English" class="min-h-[40px] sm:min-h-[36px] rounded-md px-3 py-2 text-xs font-semibold transition flex items-center justify-center ${current === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}"><span class="sm:hidden">EN</span><span class="hidden sm:inline">English</span></button>
             </div>
         `;
 
@@ -741,8 +823,30 @@
         renderToggle();
         applyTranslations();
 
-        const observer = new MutationObserver(() => {
-            applyTranslations();
+        let scheduledFrame = null;
+        const scheduleTranslations = () => {
+            if (scheduledFrame !== null) return;
+            const raf = typeof window.requestAnimationFrame === 'function'
+                ? window.requestAnimationFrame.bind(window)
+                : (cb) => window.setTimeout(cb, 16);
+            scheduledFrame = raf(() => {
+                scheduledFrame = null;
+                applyTranslations();
+            });
+        };
+
+        const observer = new MutationObserver((mutations) => {
+            if (!mutations || mutations.length === 0) return;
+            const hasRelevantMutation = mutations.some((mutation) => {
+                if (isIgnoredTranslationNode(mutation.target)) return false;
+                if (mutation.type === 'childList' && mutation.addedNodes && mutation.addedNodes.length > 0) {
+                    return Array.from(mutation.addedNodes).some((added) => !isIgnoredTranslationNode(added));
+                }
+                return true;
+            });
+            if (hasRelevantMutation) {
+                scheduleTranslations();
+            }
         });
 
         if (document.body) {

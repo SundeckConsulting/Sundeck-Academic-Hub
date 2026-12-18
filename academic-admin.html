@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sundeck Academic Hub | Tenant Admin</title>
+    <title>Sundeck Academic Hub | Mandanten-Admin</title>
     <meta name="robots" content="noindex, nofollow">
 
     <!-- Favicon & Touch Icons -->
@@ -12,14 +12,12 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 
-    <!-- Performance & Font Optimization -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/tailwind.min.css">
+    <!-- Self-Hosted Fonts & Stylesheets (DSGVO-konform) -->
+    <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/tailwind.min.css?v=20261211-seo">
 
     <script defer src="/assets/alpine.min.js"></script>
-    <script defer src="/i18n.js"></script>
+    <script defer src="/i18n.js?v=20261211-seo"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #FAFAFA; color: #334155; }
         
@@ -35,34 +33,37 @@
     </style>
 <style>.scrollbar-hide::-webkit-scrollbar { display: none; } .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }</style>
 </head>
-<body x-data="window.adminApp()" class="min-h-screen flex flex-col font-sans text-slate-700">
+<body x-data="window.adminApp()" class="min-h-screen min-h-[100dvh] flex flex-col font-sans text-slate-700">
 
     <!-- Top Navigation -->
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-[64px] py-2 flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2 sm:gap-3">
                 <a href="https://hub.sundeck-consulting.de/" aria-label="Sundeck Academic Hub Startseite" class="shrink-0">
-                    <img src="/assets/LOGO%202.png" alt="Sundeck Consulting Logo" width="120" height="32" class="h-8 max-w-[180px] object-contain" onerror="this.src='https://ui-avatars.com/api/?name=Sundeck&background=FF7A00&color=fff'">
+                    <picture>
+                        <source srcset="/assets/sundeck-logo.webp" type="image/webp">
+                        <img src="/assets/sundeck-logo.png" alt="Sundeck Consulting Logo" width="120" height="32" class="h-7 sm:h-8 max-w-[115px] sm:max-w-[180px] object-contain">
+                    </picture>
                 </a>
-                <span class="text-slate-300">|</span>
-                <span class="text-sm font-medium text-slate-500 uppercase tracking-widest">Academic Hub</span>
+                <span class="hidden md:inline text-slate-300">|</span>
+                <span class="hidden md:inline text-sm font-medium text-slate-500 uppercase tracking-widest truncate">Academic Hub</span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div id="lang-toggle-container"></div>
-                <div x-show="mode !== 'login'" x-cloak class="flex items-center gap-3">
-                    <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-1 rounded-full uppercase tracking-widest border border-orange-100" x-text="mode === 'dashboard' ? 'Tenant Admin' : 'System Admin'"></span>
-                    <button @click="logout" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Sign Out</button>
+                <div x-show="mode !== 'login'" x-cloak class="flex items-center gap-2 sm:gap-3">
+                    <span class="hidden sm:inline-flex text-xs font-semibold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full uppercase tracking-widest border border-orange-100 whitespace-nowrap" x-text="mode === 'dashboard' ? 'Tenant Admin' : 'System Admin'"></span>
+                    <button @click="logout" class="min-h-[40px] sm:min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap">Sign Out</button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <main class="flex-grow max-w-6xl mx-auto w-full px-6 py-12">
+    <main class="flex-1 flex flex-col" :class="mode === 'dashboard' ? 'w-full' : 'max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12'">
         
         <!-- ==============================
              LOGIN SCREEN
              ============================== -->
-        <div x-show="mode === 'login'" x-cloak class="flex flex-col items-center justify-center mt-20">
+        <div x-show="mode === 'login'" x-cloak class="flex-1 flex flex-col items-center justify-center py-8 px-4">
             <div class="text-center mb-10">
                 <h1 class="text-3xl font-bold text-slate-900 mb-2">System Admin Login</h1>
                 <p class="text-slate-500">Authorized personnel only</p>
@@ -82,14 +83,14 @@
              ============================== -->
         <div x-show="mode === 'organizations'" x-cloak class="w-full">
             
-            <div class="flex justify-between items-end mb-12 border-b border-slate-200 pb-6">
-                <div>
-                    <h1 class="text-3xl font-bold text-slate-900">Sundeck Organizations</h1>
-                    <p class="text-slate-500 mt-2">Manage provisioned universities and schools.</p>
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-8 sm:mb-12 border-b border-slate-200 pb-6">
+                <div class="min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Sundeck Organizations</h1>
+                    <p class="text-slate-500 mt-2 text-sm sm:text-base">Manage provisioned universities and schools.</p>
                 </div>
-                <div class="flex gap-4">
-                    <input type="text" x-model="newOrgName" placeholder="New Organization Name..." class="border border-slate-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none w-64">
-                    <button @click="createOrganization" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">+ New Organization</button>
+                <div class="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+                    <input type="text" x-model="newOrgName" placeholder="New Organization Name..." class="border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none w-full sm:w-64 min-w-0">
+                    <button @click="createOrganization" class="min-h-[42px] bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">+ New Organization</button>
                 </div>
             </div>
 
@@ -114,8 +115,8 @@
                             <div class="w-24 h-24 bg-white rounded-full border-2 border-slate-200 flex flex-col items-center justify-center shadow-sm group-hover:border-orange-500 group-hover:shadow-md transition-all cursor-pointer relative"
                                  @click="assumeOrg(org)">
                                 <!-- Delete Button -->
-                                <button @click.stop="deleteOrganization(org.id)" class="absolute -top-1 -right-1 w-6 h-6 bg-red-100 hover:bg-red-500 text-red-500 hover:text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all border border-red-200 shadow-sm z-20" title="Delete Organization">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                <button @click.stop="deleteOrganization(org.id)" class="absolute -top-2 -right-2 min-w-[36px] min-h-[36px] w-9 h-9 lg:w-7 lg:h-7 lg:min-w-0 lg:min-h-0 bg-red-100 hover:bg-red-500 text-red-600 hover:text-white rounded-full flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all border border-red-200 shadow-sm z-20" title="Delete Organization" aria-label="Delete Organization">
+                                    <svg class="w-4 h-4 lg:w-3.5 lg:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                                 </button>
                                 <svg class="w-6 h-6 text-slate-400 group-hover:text-orange-500 mb-1 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
                                 <span class="text-[10px] font-bold text-slate-700 text-center px-2 leading-tight group-hover:text-slate-900" x-text="org.name"></span>
@@ -142,58 +143,88 @@
 <!-- ==============================
              DASHBOARD SCREEN (CIRCULAR WORKFLOW)
              ============================== -->
-        <div x-show="mode === 'dashboard'" x-cloak class="scrollbar-hide w-full h-[calc(100vh-4rem)] flex flex-col overflow-x-hidden overflow-y-auto bg-[#FAFAFA]">
+        <div x-show="mode === 'dashboard'" x-cloak class="w-full flex-1 flex flex-col overflow-x-hidden bg-[#FAFAFA]">
             
-            <div class="text-center shrink-0 py-4 bg-white border-b border-slate-200 shadow-sm relative z-20">
-                <button @click="switchOrg" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors flex items-center justify-center mx-auto gap-2">
+            <div class="text-center shrink-0 py-3 sm:py-4 px-3 bg-white border-b border-slate-200 shadow-sm relative z-20">
+                <button @click="switchOrg" class="min-h-[40px] px-3 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors flex items-center justify-center mx-auto gap-2">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                     Switch University
                 </button>
             </div>
 
-            <div class="flex-grow flex flex-col md:flex-row md:items-start gap-6 w-full max-w-[1800px] mx-auto relative px-8 py-4 overflow-visible">
+            <div class="flex-grow flex flex-col lg:flex-row lg:items-start gap-6 w-full max-w-[1800px] mx-auto relative px-3 sm:px-6 lg:px-8 py-4 sm:py-6 overflow-visible">
                 
                 <!-- LEFT COLUMN: PROJECTS -->
                 <!-- Project Control Center -->
 <div x-show="activeTab === 'project-control'" x-cloak class="w-full min-w-0 flex-1 animate-fade-in">
-    <div class="flex items-center gap-3 mb-8">
-        <button @click="activeTab = 'projects'" class="text-slate-400 hover:text-slate-900 transition-colors">
+    <div class="flex items-center gap-3 mb-6 sm:mb-8">
+        <button @click="activeTab = 'projects'" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors shrink-0" aria-label="Back to Projects">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </button>
-        <div>
-            <h2 class="text-2xl font-bold text-slate-900 uppercase tracking-wide" x-text="controlProject ? controlProject.name : ''"></h2>
+        <div class="min-w-0">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 uppercase tracking-wide break-words" x-text="controlProject ? controlProject.name : ''"></h2>
             <p class="text-sm font-medium text-slate-500 mt-1">Project Status & Workflow Oversight</p>
         </div>
     </div>
 
     <!-- Quick Stats -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div class="card p-4 bg-white border-l-4 border-orange-500">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:mb-8">
+        <div class="card p-4 bg-white border-l-4 border-orange-500 min-w-0">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Teams</div>
             <div class="text-2xl font-bold text-slate-900 mt-1" x-text="controlProjectTeams.length"></div>
         </div>
-        <div class="card p-4 bg-white border-l-4 border-blue-500">
+        <div class="card p-4 bg-white border-l-4 border-blue-500 min-w-0">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Tasks</div>
             <div class="text-2xl font-bold text-slate-900 mt-1" x-text="controlProjectTasks.length"></div>
         </div>
-        <div class="card p-4 bg-white border-l-4 border-green-500 cursor-pointer hover:shadow-md transition group" @click="showControlDeliverablesModal = true" title="Click to view & download all deliverables">
-            <div class="flex items-start justify-between">
-                <div>
+        <div class="card p-4 bg-white border-l-4 border-green-500 cursor-pointer hover:shadow-md transition group min-w-0" @click="showControlDeliverablesModal = true" title="Click to view & download all deliverables">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
                     <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Deliverables & Files</div>
                     <div class="text-2xl font-bold text-slate-900 mt-1" x-text="(controlProjectTeamFiles || []).length + controlProjectDeliverables.length"></div>
                 </div>
-                <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 group-hover:bg-emerald-100 transition">View & Download</span>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 group-hover:bg-emerald-100 transition shrink-0">View & Download</span>
             </div>
         </div>
-        <div class="card p-4 bg-white border-l-4 border-red-500">
+        <div class="card p-4 bg-white border-l-4 border-red-500 min-w-0">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dependencies</div>
             <div class="text-2xl font-bold text-slate-900 mt-1" x-text="controlProjectDependencies.length"></div>
         </div>
     </div>
 
-    <!-- The Project Workflow Circular Graph -->
-    <div class="card p-10 bg-slate-50 border border-slate-200 relative overflow-hidden flex items-center justify-center min-h-[500px]">
-        <div class="relative w-[440px] h-[440px]">
+    <!-- Mobile (< sm) Stacked Team Selector Fallback -->
+    <div class="sm:hidden card p-4 bg-slate-50 border border-slate-200 space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
+            <div class="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Select a team to inspect</div>
+                <div class="text-sm font-bold text-slate-900 truncate" x-text="controlProject ? controlProject.name : ''"></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <template x-for="team in controlProjectTeams" :key="team.id">
+                <button @click="openTeamDetails(team)"
+                        class="relative min-h-[76px] p-3 bg-white rounded-xl flex flex-col items-center justify-center text-center transition-all border-2 shadow-sm"
+                        :class="controlSelectedTeam && controlSelectedTeam.id === team.id ? 'border-orange-500 bg-orange-50/40' : 'border-slate-200'">
+                    <div class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-sm border-2 border-white"
+                         :class="getTeamStatusColor(team.id)">
+                        <svg x-show="getTeamStatusColor(team.id) === 'bg-green-500'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <svg x-show="getTeamStatusColor(team.id) === 'bg-orange-500'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg x-show="getTeamStatusColor(team.id) === 'bg-red-500'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <span class="text-xs font-bold text-slate-900 truncate w-full" x-text="team.name"></span>
+                    <span class="text-[11px] font-medium text-slate-500 mt-1" x-text="getTeamTaskCount(team.id) + ' tasks'"></span>
+                </button>
+            </template>
+        </div>
+        <div x-show="controlProjectTeams.length === 0" class="text-center py-4 text-xs text-slate-400 italic">No teams assigned to this project yet.</div>
+    </div>
+
+    <!-- The Project Workflow Circular Graph (sm+ proportional scaling) -->
+    <div class="hidden sm:flex card p-4 sm:p-8 lg:p-10 bg-slate-50 border border-slate-200 relative overflow-hidden items-center justify-center min-h-[380px] lg:min-h-[500px]">
+        <div class="relative w-full max-w-[440px] aspect-square mx-auto">
             <!-- Defs for arrowhead (standalone SVG) -->
             <svg class="absolute inset-0 w-0 h-0 pointer-events-none" viewBox="0 0 440 440">
                 <defs>
@@ -218,15 +249,15 @@
             </template>
 
             <!-- Center Node (The Project) -->
-            <div class="absolute top-[220px] left-[220px] -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-slate-900 rounded-full border-4 border-white shadow-xl flex flex-col items-center justify-center z-10 p-4">
-                <svg class="w-8 h-8 text-orange-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                <span class="text-xs font-bold text-white text-center leading-tight uppercase tracking-wider" x-text="controlProject ? controlProject.name : ''"></span>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 md:w-40 md:h-40 bg-slate-900 rounded-full border-4 border-white shadow-xl flex flex-col items-center justify-center z-10 p-3 md:p-4">
+                <svg class="w-7 h-7 md:w-8 md:h-8 text-orange-500 mb-1.5 md:mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span class="text-[11px] md:text-xs font-bold text-white text-center leading-tight uppercase tracking-wider line-clamp-2" x-text="controlProject ? controlProject.name : ''"></span>
             </div>
 
             <!-- Surrounding Nodes (Teams) -->
             <template x-for="(team, index) in controlProjectTeams" :key="team.id">
                 <button @click="openTeamDetails(team)" 
-                        class="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white rounded-full flex flex-col items-center justify-center transition-all z-20 border-2 shadow-md hover:scale-110"
+                        class="absolute -translate-x-1/2 -translate-y-1/2 w-20 h-20 md:w-24 md:h-24 bg-white rounded-full flex flex-col items-center justify-center transition-all z-20 border-2 shadow-md hover:scale-110"
                         :class="controlSelectedTeam && controlSelectedTeam.id === team.id ? 'border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]' : 'border-slate-200 hover:border-orange-300'"
                         :style="getTeamNodeStyle(index, controlProjectTeams.length, 220, 220, 160)">
                     
@@ -247,22 +278,22 @@
 
     <!-- Team Details Panel (Shown when a team node is clicked) -->
     <div x-show="controlSelectedTeam" x-cloak x-transition class="mt-8 border-t border-slate-200 pt-8">
-        <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-6 flex flex-wrap items-center gap-2">
             <span x-text="'Team: ' + (controlSelectedTeam ? controlSelectedTeam.name : '')"></span>
             <span class="text-sm font-medium px-2 py-1 bg-slate-100 text-slate-600 rounded-lg">Tasks & Dependencies</span>
         </h3>
         
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden p-2 bg-slate-50">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden p-1 sm:p-2 bg-slate-50">
             <template x-if="controlSelectedTeam">
-                <iframe :src="'/teacher-portal?embed=1&token=' + token + '&team_id=' + controlSelectedTeam.id" class="w-full min-h-[850px] border-none rounded-lg bg-white shadow-inner"></iframe>
+                <iframe :src="'/teacher-portal?embed=1&token=' + token + '&team_id=' + controlSelectedTeam.id" class="w-full min-h-[75dvh] lg:min-h-[850px] border-none rounded-lg bg-white shadow-inner"></iframe>
             </template>
         </div>
     </div>
 
     <!-- Project Deliverables & Files Modal for Tenant Admin -->
-    <div x-show="showControlDeliverablesModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div x-show="showControlDeliverablesModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" @click="showControlDeliverablesModal = false"></div>
-        <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden max-h-[85vh] flex flex-col z-10 animate-fade-in">
+        <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden max-h-[90dvh] flex flex-col z-10 animate-fade-in">
             <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -282,24 +313,24 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Submitted Team Files (<span x-text="(controlProjectTeamFiles || []).length"></span>)</h4>
                     <div class="space-y-2">
                         <template x-for="f in controlProjectTeamFiles" :key="f.id">
-                            <div class="flex justify-between items-center bg-slate-50 border border-slate-200 hover:border-slate-300 p-3.5 rounded-xl gap-4 transition-all">
-                                <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex flex-wrap justify-between items-center bg-slate-50 border border-slate-200 hover:border-slate-300 p-3.5 rounded-xl gap-3 transition-all">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                     </div>
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 flex-1">
                                         <div class="text-sm font-semibold text-slate-900 truncate" x-text="f.file_name"></div>
-                                        <div class="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                                             <span class="font-medium text-slate-700" x-text="f.team_name ? 'Team: ' + f.team_name : ''"></span>
                                             <span>&bull;</span>
-                                            <span x-text="f.student_name ? 'By ' + f.student_name : ''"></span>
+                                            <span class="truncate max-w-full" x-text="f.student_name ? 'By ' + f.student_name : ''"></span>
                                             <span>&bull;</span>
-                                            <span x-text="new Date(f.uploaded_at).toLocaleDateString()"></span>
+                                            <span x-text="formatSafeDate(f.uploaded_at)"></span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <button @click="downloadFile(f.id, f.file_name)" class="btn-primary px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm">
+                                    <button @click="downloadFile(f.id, f.file_name)" class="btn-primary min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                         Download
                                     </button>
@@ -394,33 +425,33 @@
 
                         <template x-for="proj in projects" :key="proj.id">
 
-                            <div class="card p-6 flex flex-col md:flex-row md:items-start justify-between gap-6">
+                            <div class="card p-4 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
 
-                                <div class="flex-grow">
+                                <div class="flex-grow min-w-0">
                                     <template x-if="editingProjectId === proj.id">
                                         <div class="space-y-3">
                                             <input type="text" x-model="projectEditName" class="w-full border border-slate-300 px-3 py-2 rounded text-sm" aria-label="Project name">
                                             <textarea x-model="projectEditDescription" class="w-full border border-slate-300 px-3 py-2 rounded text-sm h-24" aria-label="Project description"></textarea>
-                                            <div class="flex gap-2">
-                                                <button @click="saveProject(proj.id)" class="btn-primary px-3 py-1.5 rounded text-sm">Save</button>
-                                                <button @click="editingProjectId = null" class="border border-slate-300 px-3 py-1.5 rounded text-sm">Cancel</button>
+                                            <div class="flex flex-wrap gap-2">
+                                                <button @click="saveProject(proj.id)" class="btn-primary min-h-[38px] px-3 py-1.5 rounded text-sm">Save</button>
+                                                <button @click="editingProjectId = null" class="min-h-[38px] border border-slate-300 px-3 py-1.5 rounded text-sm">Cancel</button>
                                             </div>
                                         </div>
                                     </template>
                                     <template x-if="editingProjectId !== proj.id">
                                         <div>
-                                            <h3 class="text-lg font-bold text-slate-900" x-text="proj.name"></h3>
+                                            <h3 class="text-lg font-bold text-slate-900 break-words" x-text="proj.name"></h3>
                                             <p class="text-sm text-slate-500 mt-1" x-text="proj.description || 'No description'"></p>
-                                            <div class="flex gap-2 mt-3">
-                                                <button @click="openProjectControlCenter(proj)" class="btn-primary px-3 py-1.5 rounded text-sm font-semibold flex items-center gap-1 shadow-sm mr-2"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Control</button>
-<button @click="startProjectEdit(proj)" class="text-sm text-slate-600 hover:text-slate-900">Edit</button>
-                                                <button @click="deleteProject(proj.id)" class="text-sm text-red-600 hover:text-red-700">Delete</button>
+                                            <div class="flex flex-wrap items-center gap-2 mt-3">
+                                                <button @click="openProjectControlCenter(proj)" class="btn-primary min-h-[38px] px-3.5 py-1.5 rounded text-sm font-semibold flex items-center gap-1.5 shadow-sm"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Control</button>
+                                                <button @click="startProjectEdit(proj)" class="min-h-[38px] px-3 py-1.5 rounded text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Edit</button>
+                                                <button @click="deleteProject(proj.id)" class="min-h-[38px] px-3 py-1.5 rounded text-sm text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors">Delete</button>
                                             </div>
                                         </div>
                                     </template>
                                 </div>
 
-                                <div class="w-full md:w-64 bg-slate-50 rounded p-4 border border-slate-100">
+                                <div class="w-full lg:w-64 shrink-0 bg-slate-50 rounded p-4 border border-slate-100">
 
                                     <div class="text-xs font-semibold text-slate-600 mb-3">Assigned Teachers</div>
 
@@ -428,11 +459,11 @@
 
                                         <template x-for="t in proj.teachers || []" :key="t.id">
 
-                                            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 px-2 py-1 rounded text-xs">
+                                            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 pl-2.5 pr-1 py-1 rounded text-xs">
 
                                                 <span class="font-medium text-slate-700" x-text="t.name"></span>
 
-                                                <button @click="unassignTeacher(proj.id, t.id)" class="text-slate-400 hover:text-red-500">&times;</button>
+                                                <button @click="unassignTeacher(proj.id, t.id)" class="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded text-slate-400 hover:text-red-500 hover:bg-red-50" aria-label="Remove teacher">&times;</button>
 
                                             </div>
 
@@ -481,9 +512,9 @@
             </div>
 
             <!-- CENTER COLUMN: WORKFLOW DIAGRAM -->
-                <div class="order-first sticky top-0 z-30 flex w-full shrink-0 items-center justify-center bg-[#FAFAFA] py-4 md:top-0 md:w-[360px] md:self-start">
+                <div class="order-first lg:sticky lg:top-20 z-20 flex w-full shrink-0 items-center justify-center bg-[#FAFAFA] py-2 sm:py-4 lg:w-[360px] lg:self-start">
                     
-                    <div class="relative w-[340px] h-[340px] mx-auto">
+                    <div class="relative w-full max-w-[290px] sm:max-w-[340px] aspect-square mx-auto">
                         <!-- Lines -->
                         <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 340 340">
                             <!-- Line to Projects (Left) -->
@@ -497,15 +528,15 @@
                         </svg>
 
                         <!-- Center Node (University) -->
-                        <div class="absolute top-[170px] left-[170px] -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-white rounded-full border border-slate-200 shadow-md flex flex-col items-center justify-center z-10">
-                            <svg class="w-6 h-6 text-slate-800 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l9-5-9-5-9 5 9 5z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
-                            <span class="text-[11px] font-bold text-slate-900 text-center px-3 leading-tight" x-text="selectedOrgName"></span>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 bg-white rounded-full border border-slate-200 shadow-md flex flex-col items-center justify-center z-10">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-800 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l9-5-9-5-9 5 9 5z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
+                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-900 text-center px-2.5 leading-tight line-clamp-2" x-text="selectedOrgName"></span>
                             <span class="text-[9px] text-green-600 font-bold uppercase tracking-widest mt-1">Active</span>
                         </div>
 
                         <!-- Node: Projects (Left) -->
                         <button @click="activeTab = 'projects'; fetchOrgProjects()" 
-                                class="absolute top-[170px] left-[40px] -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
+                                class="absolute top-1/2 left-[11.8%] -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-20 sm:h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
                                 :class="activeTab === 'projects' ? 'border-2 border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.2)]' : 'border border-slate-200 hover:border-slate-300 hover:shadow-sm'">
                             <div class="absolute -top-1 -left-1 w-5 h-5 bg-orange-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center z-20 shadow-sm border-2 border-white">1</div>
                             <svg class="w-5 h-5 mb-1" :class="activeTab === 'projects' ? 'text-orange-500' : 'text-slate-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
@@ -514,7 +545,7 @@
 
                         <!-- Node: Teachers (Top) -->
                         <button @click="activeTab = 'teachers'; fetchTeachers()" 
-                                class="absolute top-[40px] left-[170px] -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
+                                class="absolute top-[11.8%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-20 sm:h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
                                 :class="activeTab === 'teachers' ? 'border-2 border-slate-800 shadow-[0_0_15px_rgba(30,41,59,0.2)]' : 'border border-slate-200 hover:border-slate-300 hover:shadow-sm'">
                             <div class="absolute -top-1 -right-1 w-5 h-5 bg-slate-800 text-white rounded-full text-[10px] font-bold flex items-center justify-center z-20 shadow-sm border-2 border-white">2</div>
                             <svg class="w-5 h-5 mb-1" :class="activeTab === 'teachers' ? 'text-slate-800' : 'text-slate-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
@@ -523,7 +554,7 @@
 
                         <!-- Node: Teams (Right) -->
                         <button @click="activeTab = 'teams'; fetchTeams()" 
-                                class="absolute top-[170px] left-[300px] -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
+                                class="absolute top-1/2 left-[88.2%] -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-20 sm:h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
                                 :class="activeTab === 'teams' ? 'border-2 border-slate-800 shadow-[0_0_15px_rgba(30,41,59,0.2)]' : 'border border-slate-200 hover:border-slate-300 hover:shadow-sm'">
                             <div class="absolute -top-1 -right-1 w-5 h-5 bg-slate-800 text-white rounded-full text-[10px] font-bold flex items-center justify-center z-20 shadow-sm border-2 border-white">3</div>
                             <svg class="w-5 h-5 mb-1" :class="activeTab === 'teams' ? 'text-slate-800' : 'text-slate-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -532,7 +563,7 @@
 
                         <!-- Node: Project Resources (Bottom) -->
                         <button @click="activeTab = 'resources'; fetchOrgProjects()" 
-                                class="absolute top-[300px] left-[170px] -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
+                                class="absolute top-[88.2%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-20 sm:h-20 bg-white rounded-full flex flex-col items-center justify-center transition-all z-10"
                                 :class="activeTab === 'resources' ? 'border-2 border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.2)]' : 'border border-slate-200 hover:border-orange-300 hover:shadow-sm'">
                             <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-orange-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center z-20 shadow-sm border-2 border-white">4</div>
                             <svg class="w-5 h-5 mb-1" :class="activeTab === 'resources' ? 'text-orange-500' : 'text-slate-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7 3.75h6l5 5v11.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 4v5h5M8 14h8m-8 3h8"/></svg>
@@ -600,7 +631,16 @@
 
                                      :class="selectedTeam && selectedTeam.id === team.id ? 'border-l-orange-500 bg-orange-50/30' : 'border-l-transparent hover:border-l-slate-300'">
 
-                                    <div class="font-semibold text-slate-900 text-sm" x-text="team.name"></div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="font-semibold text-slate-900 text-sm truncate" x-text="team.name"></div>
+                                        <span x-show="(team.online_count || 0) > 0" x-cloak class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shrink-0">
+                                            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                            </span>
+                                            <span><span x-text="team.online_count"></span> online</span>
+                                        </span>
+                                    </div>
 
                                 </div>
 
@@ -622,36 +662,36 @@
 
                     <div class="col-span-1">
 
-                        <div x-show="selectedTeam" x-cloak class="card p-8">
+                        <div x-show="selectedTeam" x-cloak class="card p-4 sm:p-8">
 
                             
 
-                            <div class="flex justify-between items-start mb-8 pb-6 border-b border-slate-100">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6 sm:mb-8 pb-6 border-b border-slate-100">
 
-                                <div>
+                                <div class="min-w-0">
 
                                     <h2 class="text-xs font-semibold text-orange-600 uppercase tracking-widest mb-1">Selected Team</h2>
 
-                                    <h1 class="text-2xl font-bold text-slate-900" x-text="selectedTeam ? selectedTeam.name : ''"></h1>
+                                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 break-words" x-text="selectedTeam ? selectedTeam.name : ''"></h1>
 
                                 </div>
 
-                                <div class="flex flex-wrap gap-2">
-                                    <input type="text" x-model="selectedTeamNameEdit" class="border border-slate-300 px-3 py-1.5 rounded text-sm outline-none focus:ring-2 focus:ring-orange-500" aria-label="Team name">
-                                    <select x-model="selectedTeamProjectEdit" class="border border-slate-300 px-3 py-1.5 rounded text-sm bg-white" aria-label="Team project">
+                                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                                    <input type="text" x-model="selectedTeamNameEdit" class="min-w-0 flex-1 sm:flex-initial border border-slate-300 px-3 py-2 rounded text-sm outline-none focus:ring-2 focus:ring-orange-500" aria-label="Team name">
+                                    <select x-model="selectedTeamProjectEdit" class="min-w-0 flex-1 sm:flex-initial border border-slate-300 px-3 py-2 rounded text-sm bg-white" aria-label="Team project">
                                         <template x-for="proj in projects" :key="proj.id">
                                             <option :value="proj.id" x-text="proj.name"></option>
                                         </template>
                                     </select>
-                                    <button @click="renameTeam" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors">Save</button>
-                                    <button @click="deleteTeam" class="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors">Delete Team</button>
+                                    <button @click="renameTeam" class="min-h-[38px] bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors">Save</button>
+                                    <button @click="deleteTeam" class="min-h-[38px] bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors">Delete Team</button>
                                 </div>
 
                             </div>
 
 
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
 
                                 <!-- Students Section -->
 
@@ -684,13 +724,20 @@
                                                 </template>
                                                 <template x-if="editingStudentId !== s.id">
                                                     <div class="flex flex-wrap justify-between items-center gap-2">
-                                                        <div>
-                                                            <div class="font-medium text-slate-800" x-text="s.name"></div>
+                                                        <div class="min-w-0">
+                                                            <div class="flex items-center gap-2 flex-wrap">
+                                                                <span x-show="s.is_online" class="relative flex h-2.5 w-2.5 shrink-0" title="Online">
+                                                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                                                                </span>
+                                                                <span class="font-medium text-slate-800" x-text="s.name"></span>
+                                                                <span x-show="s.is_online" x-cloak class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Online</span>
+                                                            </div>
                                                             <div class="text-xs text-slate-500" x-text="s.email"></div>
                                                         </div>
-                                                        <div class="flex gap-3">
-                                                            <button @click="startStudentEdit(s)" class="text-slate-500 hover:text-slate-800 text-xs">Edit</button>
-                                                            <button @click="deleteStudent(s.id)" class="text-red-600 hover:text-red-700 text-xs">Delete</button>
+                                                        <div class="flex flex-wrap gap-2">
+                                                            <button @click="startStudentEdit(s)" class="min-h-[36px] px-2.5 py-1 rounded text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 text-xs font-medium">Edit</button>
+                                                            <button @click="deleteStudent(s.id)" class="min-h-[36px] px-2.5 py-1 rounded text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-medium">Delete</button>
                                                         </div>
                                                     </div>
                                                 </template>
@@ -746,18 +793,19 @@
 
                                         <template x-for="f in teamFiles" :key="f.id">
 
-                                            <div class="flex justify-between items-center bg-slate-50 border border-slate-100 px-3 py-2 rounded gap-3">
+                                            <div class="flex flex-wrap justify-between items-center bg-slate-50 border border-slate-100 px-3 py-2.5 rounded gap-2">
 
-                                                <div class="text-sm text-blue-600 hover:underline cursor-pointer truncate mr-4 font-medium" x-text="f.file_name" @click="downloadFile(f.id, f.file_name)"></div>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="text-sm text-blue-600 hover:underline cursor-pointer truncate font-medium" x-text="f.file_name" @click="downloadFile(f.id, f.file_name)"></div>
+                                                    <div class="text-[10px] text-slate-400 whitespace-nowrap mt-0.5" x-text="formatSafeDate(f.uploaded_at)"></div>
+                                                </div>
 
-                                                <div class="text-[10px] text-slate-400 whitespace-nowrap" x-text="new Date(f.uploaded_at).toLocaleDateString()"></div>
-
-                                                <div class="flex items-center gap-2">
-                                                    <button @click.stop="downloadFile(f.id, f.file_name)" class="text-xs font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 bg-orange-50 hover:bg-orange-100 px-2 py-1 rounded transition">
+                                                <div class="flex items-center gap-2 shrink-0">
+                                                    <button @click.stop="downloadFile(f.id, f.file_name)" class="min-h-[36px] text-xs font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 bg-orange-50 hover:bg-orange-100 px-2.5 py-1.5 rounded transition">
                                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                                         Download
                                                     </button>
-                                                    <button @click.stop="deleteFile(f.id)" class="text-xs text-red-600 hover:text-red-700">Delete</button>
+                                                    <button @click.stop="deleteFile(f.id)" class="min-h-[36px] px-2.5 py-1.5 rounded text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50">Delete</button>
                                                 </div>
 
                                             </div>
@@ -863,10 +911,10 @@
                                                 <div>
                                                     <div class="font-bold text-slate-800 text-sm" x-text="t.name"></div>
                                                     <div class="text-xs text-slate-500 mt-1" x-text="t.email"></div>
-                                                                                                        <div class="flex gap-3 mt-2">
-                                                        <button @click="openAssignmentModal(t)" class="text-orange-600 hover:text-orange-700 text-xs">Assign Projects</button>
-                                                        <button @click="startTeacherEdit(t)" class="text-slate-500 hover:text-slate-800 text-xs">Edit</button>
-                                                        <button @click="deleteTeacher(t.id)" class="text-red-600 hover:text-red-700 text-xs">Delete</button>
+                                                    <div class="flex flex-wrap gap-2 mt-2">
+                                                        <button @click="openAssignmentModal(t)" class="min-h-[36px] px-2.5 py-1 rounded bg-orange-50 text-orange-700 hover:bg-orange-100 text-xs font-medium">Assign Projects</button>
+                                                        <button @click="startTeacherEdit(t)" class="min-h-[36px] px-2.5 py-1 rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-medium">Edit</button>
+                                                        <button @click="deleteTeacher(t.id)" class="min-h-[36px] px-2.5 py-1 rounded text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-medium">Delete</button>
                                                     </div>
                                                     
                                                     <div class="mt-2 flex flex-wrap gap-1">
@@ -940,29 +988,29 @@
 
                     <div x-show="resourceProjectId" x-cloak class="pt-5">
                         <!-- Google Drive Style Header -->
-                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
                             <!-- Breadcrumbs -->
-                            <div class="flex items-center gap-2 text-sm">
-                                <button @click="resourceFolderId = ''" class="font-medium hover:underline" :class="!resourceFolderId ? 'text-slate-900 font-bold' : 'text-slate-500'">Project Root</button>
+                            <div class="flex flex-wrap items-center gap-2 text-sm min-w-0">
+                                <button @click="resourceFolderId = ''" class="min-h-[36px] font-medium hover:underline" :class="!resourceFolderId ? 'text-slate-900 font-bold' : 'text-slate-500'">Project Root</button>
                                 <template x-if="resourceFolderId">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                                        <span class="font-bold text-slate-900" x-text="(resourceFolders.find(f => f.id === resourceFolderId) || {}).name"></span>
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                                        <span class="font-bold text-slate-900 truncate" x-text="(resourceFolders.find(f => f.id === resourceFolderId) || {}).name"></span>
                                     </div>
                                 </template>
                             </div>
                             
                             <!-- Action Buttons -->
-                            <div class="flex items-center gap-3">
-                                <button @click="promptCreateFolder()" class="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors">
+                            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                                <button @click="promptCreateFolder()" class="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors">
                                     <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
                                     New Folder
                                 </button>
                                 
-                                <label class="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 shadow-sm cursor-pointer transition-colors">
+                                <label class="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 shadow-sm cursor-pointer transition-colors">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                                    Upload File
-                                    <input type="file" class="hidden" @change="uploadProjectResource($event)">
+                                    Upload Files
+                                    <input type="file" multiple class="hidden" @change="uploadProjectResource($event)">
                                 </label>
                             </div>
                         </div>
@@ -976,7 +1024,7 @@
                             <div class="flex items-center justify-between mb-2">
                                 <span class="font-semibold flex items-center gap-2">
                                     <svg class="w-4 h-4 animate-spin text-orange-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                                    Uploading resource (<span x-text="resourceUploadProgress + '%'"></span>)...
+                                    <span x-text="resourceUploadStatus || `Uploading resource (${resourceUploadProgress}%)…`"></span>
                                 </span>
                                 <span class="text-xs text-orange-700 font-medium">Please do not close this window</span>
                             </div>
@@ -995,7 +1043,7 @@
                                             <svg class="w-8 h-8 text-slate-400 mb-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" /></svg>
                                             
                                             <!-- Context Menu Trigger -->
-                                            <button @click.stop="activeDropdown = activeDropdown === 'folder-'+folder.id ? null : 'folder-'+folder.id" class="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+                                            <button @click.stop="activeDropdown = activeDropdown === 'folder-'+folder.id ? null : 'folder-'+folder.id" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors" aria-label="Folder options">
                                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
                                             </button>
                                             
@@ -1006,7 +1054,7 @@
                                             </div>
                                         </div>
                                         <h4 class="font-medium text-slate-900 truncate" x-text="folder.name"></h4>
-                                        <span class="text-[11px] text-slate-400 mt-1" x-text="new Date(folder.created_at).toLocaleDateString()"></span>
+                                        <span class="text-[11px] text-slate-400 mt-1" x-text="formatSafeDate(folder.created_at)"></span>
                                     </div>
                                 </template>
 
@@ -1022,7 +1070,7 @@
                                         </div>
                                         
                                         <!-- Context Menu Trigger -->
-                                        <button @click.stop="activeDropdown = activeDropdown === 'file-'+resource.id ? null : 'file-'+resource.id" class="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+                                        <button @click.stop="activeDropdown = activeDropdown === 'file-'+resource.id ? null : 'file-'+resource.id" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors" aria-label="File options">
                                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
                                         </button>
                                         
@@ -1113,13 +1161,14 @@
     </main>
 
     <!-- Global Footer -->
-    <footer class="mt-auto border-t border-slate-200 bg-white py-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>&copy; 2026 SUNDECK Consulting &bull; Inhaber: Harald Düster. All rights reserved. Academic Hub Administration.</p>
-            <div class="flex items-center gap-6">
-                <a href="/legal#privacy" target="_blank" class="hover:text-orange-600 transition-colors">Privacy Policy</a>
-                <a href="/legal#terms" target="_blank" class="hover:text-orange-600 transition-colors">Terms of Service</a>
-                <a href="/legal#gdpr" target="_blank" class="hover:text-orange-600 transition-colors">GDPR Information</a>
+    <footer class="mt-auto w-full border-t border-slate-200/80 bg-white py-6 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
+            <p>&copy; 2026 SUNDECK Consulting &bull; Inhaber: Harald Düster. Alle Rechte vorbehalten. Academic Hub Administration.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                <a href="/legal#impressum" target="_blank" rel="noopener" class="hover:text-orange-600 transition-colors">Impressum</a>
+                <a href="/legal#privacy" target="_blank" rel="noopener" class="hover:text-orange-600 transition-colors">Datenschutzerklärung</a>
+                <a href="/legal#terms" target="_blank" rel="noopener" class="hover:text-orange-600 transition-colors">Nutzungsbedingungen</a>
+                <a href="/legal#gdpr" target="_blank" rel="noopener" class="hover:text-orange-600 transition-colors">DSGVO</a>
             </div>
         </div>
     </footer>
@@ -1280,6 +1329,7 @@
                 resourceLoading: false,
                 resourceUploading: false,
                 resourceUploadProgress: 0,
+                resourceUploadStatus: '',
                 resourceError: '',
                 newProjectName: '',
                 newProjectDescription: '',
@@ -1314,6 +1364,8 @@
                 editingStudentId: null,
                 studentEditName: '',
                 studentEditEmail: '',
+                presenceTimerId: null,
+                presenceVisibilityHandler: null,
                 cookieConsent: localStorage.getItem('gdpr_consent') !== 'true',
                 
                 init() {
@@ -1323,6 +1375,7 @@
                         this.fetchOrgProjects();
                         this.fetchTeams();
                         this.fetchTeachers();
+                        this.startPresencePolling();
                     } else if (this.mode === 'organizations') {
                         this.fetchOrganizations();
                     }
@@ -1364,16 +1417,73 @@
                         this.fetchOrgProjects();
                         this.fetchTeams();
                         this.fetchTeachers();
+                        this.startPresencePolling();
                     }
                 },
                 
                 switchOrg() {
+                    this.stopPresencePolling();
                     this.revokeSession(this.token);
                     this.token = '';
                     localStorage.removeItem('admin_token');
                     this.mode = 'organizations';
                     this.startSessionMonitor();
                     this.fetchOrganizations();
+                },
+
+                startPresencePolling() {
+                    this.stopPresencePolling();
+                    this.presenceVisibilityHandler = () => {
+                        if (!document.hidden && this.mode === 'dashboard') {
+                            this.refreshPresence();
+                        }
+                    };
+                    document.addEventListener('visibilitychange', this.presenceVisibilityHandler);
+                    this.presenceTimerId = window.setInterval(() => {
+                        this.refreshPresence();
+                    }, 25000);
+                },
+
+                stopPresencePolling() {
+                    if (this.presenceTimerId) {
+                        window.clearInterval(this.presenceTimerId);
+                        this.presenceTimerId = null;
+                    }
+                    if (this.presenceVisibilityHandler) {
+                        document.removeEventListener('visibilitychange', this.presenceVisibilityHandler);
+                        this.presenceVisibilityHandler = null;
+                    }
+                },
+
+                async refreshPresence() {
+                    if (this.mode !== 'dashboard' || !this.token || document.hidden || this.editingStudentId !== null) return;
+                    try {
+                        let teamsUrl = '/api/admin/students/teams';
+                        if (this.selectedProjectFilter) {
+                            teamsUrl += '?project_id=' + encodeURIComponent(this.selectedProjectFilter);
+                        }
+                        const resTeams = await fetch(teamsUrl, {
+                            headers: {'Authorization': 'Bearer ' + this.token}
+                        });
+                        if (resTeams.status === 401) return this.logout(true);
+                        if (resTeams.ok) {
+                            const freshTeams = await resTeams.json();
+                            if (Array.isArray(freshTeams)) {
+                                this.teams = freshTeams;
+                            }
+                        }
+
+                        if (this.selectedTeam && this.editingStudentId === null) {
+                            const teamId = this.selectedTeam.id;
+                            const resStudents = await fetch('/api/admin/students?team_id=' + encodeURIComponent(teamId), {
+                                headers: {'Authorization': 'Bearer ' + this.token}
+                            });
+                            if (resStudents.status === 401) return this.logout(true);
+                            if (resStudents.ok && this.selectedTeam && this.selectedTeam.id === teamId && this.editingStudentId === null) {
+                                this.teamStudents = await resStudents.json();
+                            }
+                        }
+                    } catch {}
                 },
 
                 startSessionMonitor() {
@@ -1495,7 +1605,7 @@
                 
                 getTeamNodeStyle(index, total, cx, cy, radius) {
                     const node = this.getNodeCoords(index, total, cx, cy, radius);
-                    return `top: ${node.y}px; left: ${node.x}px;`;
+                    return `top: ${(node.y / 440) * 100}%; left: ${(node.x / 440) * 100}%;`;
                 },
                 
                 getDependencyCurve(dep) {
@@ -1674,67 +1784,234 @@
                     return this.projectResources.filter(resource => (resource.folder_id || '') === this.resourceFolderId);
                 },
 
-                async uploadProjectResource(event) {
-                    const file = event.target.files?.[0];
-                    event.target.value = '';
-                    if (!file || !this.resourceProjectId || this.resourceUploading) return;
-                    if (file.size > 250 * 1024 * 1024) {
-                        this.resourceError = 'Files must be 250 MB or smaller.';
-                        return;
-                    }
-                    this.resourceUploading = true;
-                    this.resourceUploadProgress = 0;
-                    this.resourceError = '';
-                    const form = new FormData();
-                    form.append('file', file);
-                    if (this.resourceFolderId) form.append('folder_id', this.resourceFolderId);
+                _putResourceToPresignedUrl(uploadUrl, file, contentType, onProgress) {
+                    return new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('PUT', uploadUrl);
+                        if (contentType) xhr.setRequestHeader('Content-Type', contentType);
+                        xhr.upload.onprogress = (e) => {
+                            if (e.lengthComputable && typeof onProgress === 'function') {
+                                onProgress(e.loaded, e.total);
+                            }
+                        };
+                        xhr.onload = () => {
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                resolve();
+                            } else {
+                                const err = new Error(`Direct storage upload rejected (HTTP ${xhr.status})`);
+                                err.fallbackEligible = xhr.status === 0 || xhr.status === 403;
+                                reject(err);
+                            }
+                        };
+                        xhr.onerror = () => {
+                            const err = new Error('Direct storage upload blocked or failed');
+                            err.fallbackEligible = true;
+                            reject(err);
+                        };
+                        xhr.send(file);
+                    });
+                },
 
-                    return new Promise((resolve) => {
+                _uploadResourceViaProxyXhr(file, onProgress, onFinalizing) {
+                    return new Promise((resolve, reject) => {
+                        const form = new FormData();
+                        form.append('file', file);
+                        if (this.resourceFolderId) form.append('folder_id', this.resourceFolderId);
                         const xhr = new XMLHttpRequest();
                         xhr.open('POST', `/api/admin/projects/${encodeURIComponent(this.resourceProjectId)}/resources`);
                         xhr.setRequestHeader('Authorization', 'Bearer ' + this.token);
-                        
                         xhr.upload.onprogress = (e) => {
                             if (e.lengthComputable) {
-                                this.resourceUploadProgress = Math.min(99, Math.round((e.loaded / e.total) * 100));
+                                const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
+                                if (typeof onProgress === 'function') onProgress(Math.round((pct / 100) * file.size), file.size);
+                                if (pct >= 99 && typeof onFinalizing === 'function') onFinalizing();
                             }
                         };
-                        
-                        xhr.onload = async () => {
-                            this.resourceUploading = false;
-                            this.resourceUploadProgress = 100;
+                        xhr.onload = () => {
                             if (xhr.status === 401) {
-                                this.logout();
-                                return resolve();
+                                const err = new Error('Session expired');
+                                err.unauthorized = true;
+                                return reject(err);
                             }
                             let data = null;
-                            try {
-                                data = JSON.parse(xhr.responseText);
-                            } catch (e) {}
-
-                            if (xhr.status >= 200 && xhr.status < 300) {
-                                await this.fetchProjectResources();
-                                resolve();
-                            } else {
-                                if (xhr.status === 413) {
-                                    this.resourceError = 'File exceeds maximum allowed size (250 MB).';
-                                } else if (xhr.status === 504 || xhr.status === 502) {
-                                    this.resourceError = 'Server timed out while processing file. Ensure Nginx timeouts and client_max_body_size are configured for 250MB.';
-                                } else {
-                                    this.resourceError = (data && data.error) || `Upload failed with HTTP status ${xhr.status}`;
-                                }
-                                resolve();
+                            try { data = JSON.parse(xhr.responseText); } catch (e) {}
+                            if (xhr.status >= 200 && xhr.status < 300) return resolve();
+                            if (xhr.status === 413) return reject(new Error('File exceeds maximum allowed size (2 GB).'));
+                            if (xhr.status === 504 || xhr.status === 502) {
+                                return reject(new Error('Server timed out while processing file. Ensure Nginx timeouts and client_max_body_size are configured for 2GB.'));
                             }
+                            return reject(new Error((data && data.error) || `Upload failed with HTTP status ${xhr.status}`));
                         };
-
-                        xhr.onerror = () => {
-                            this.resourceUploading = false;
-                            this.resourceError = 'Upload failed. The connection was closed by the server (check Nginx client_max_body_size and timeouts).';
-                            resolve();
-                        };
-
+                        xhr.onerror = () => reject(new Error('Upload failed. The connection was closed by the server (check Nginx client_max_body_size and timeouts).'));
                         xhr.send(form);
                     });
+                },
+
+                async uploadProjectResource(event) {
+                    const files = Array.from(event.target.files || []);
+                    event.target.value = '';
+                    if (files.length === 0 || !this.resourceProjectId || this.resourceUploading) return;
+                    for (const file of files) {
+                        if (file.size <= 0) {
+                            this.resourceError = `File "${file.name}" is empty and cannot be uploaded.`;
+                            return;
+                        }
+                        if (file.size > 2 * 1024 * 1024 * 1024) {
+                            this.resourceError = `File "${file.name}" exceeds 2 GB.`;
+                            return;
+                        }
+                    }
+
+                    this.resourceUploading = true;
+                    this.resourceUploadProgress = 0;
+                    this.resourceUploadStatus = 'Uploading… 0%';
+                    this.resourceError = '';
+
+                    const items = files.map((file) => ({ file, size: Math.max(1, file.size), loaded: 0, state: 'pending' }));
+                    const updateProgress = () => {
+                        const total = items.reduce((s, i) => s + i.size, 0);
+                        const loaded = items.reduce((s, i) => s + (i.state === 'done' ? i.size : Math.min(i.size, i.loaded)), 0);
+                        const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+                        const anyFinalizing = items.some((i) => i.state === 'finalizing');
+                        const anyUploading = items.some((i) => i.state === 'uploading');
+                        this.resourceUploadProgress = anyFinalizing && !anyUploading ? Math.max(pct, 99) : pct;
+                        this.resourceUploadStatus = anyFinalizing && !anyUploading
+                            ? 'Finalizing in storage…'
+                            : `Uploading… ${this.resourceUploadProgress}%`;
+                    };
+
+                    let uploadedAny = false;
+                    let unauthorized = false;
+                    let firstError = '';
+                    let cursor = 0;
+                    const maxConcurrency = 3;
+
+                    const uploadOne = async (item) => {
+                        item.state = 'uploading';
+                        updateProgress();
+                        let useFallback = false;
+                        let presignData = null;
+
+                        try {
+                            const presignRes = await fetch(`/api/admin/projects/${encodeURIComponent(this.resourceProjectId)}/resources/presign`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': 'Bearer ' + this.token,
+                                },
+                                body: JSON.stringify({
+                                    file_name: item.file.name,
+                                    file_size: item.file.size,
+                                    file_type: item.file.type || 'application/octet-stream',
+                                    folder_id: this.resourceFolderId || null,
+                                }),
+                            });
+                            if (presignRes.status === 401) {
+                                const err = new Error('Session expired');
+                                err.unauthorized = true;
+                                throw err;
+                            }
+                            try { presignData = await presignRes.json(); } catch (e) {}
+                            if (presignRes.status === 503 || presignRes.status === 404 || (presignData && presignData.fallback)) {
+                                useFallback = true;
+                            } else if (!presignRes.ok) {
+                                throw new Error((presignData && presignData.error) || `Unable to prepare upload for ${item.file.name}`);
+                            }
+                        } catch (err) {
+                            if (err && err.unauthorized) throw err;
+                            if (err instanceof TypeError) useFallback = true;
+                            else throw err;
+                        }
+
+                        if (!useFallback && presignData && presignData.upload_url && presignData.upload_token) {
+                            try {
+                                await this._putResourceToPresignedUrl(
+                                    presignData.upload_url,
+                                    item.file,
+                                    presignData.content_type || item.file.type || 'application/octet-stream',
+                                    (loaded) => {
+                                        item.loaded = loaded;
+                                        updateProgress();
+                                    }
+                                );
+                                item.state = 'finalizing';
+                                item.loaded = item.size;
+                                updateProgress();
+
+                                const completeRes = await fetch(`/api/admin/projects/${encodeURIComponent(this.resourceProjectId)}/resources/complete`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Authorization': 'Bearer ' + this.token,
+                                    },
+                                    body: JSON.stringify({ upload_token: presignData.upload_token }),
+                                });
+                                if (completeRes.status === 401) {
+                                    const err = new Error('Session expired');
+                                    err.unauthorized = true;
+                                    throw err;
+                                }
+                                let completeData = null;
+                                try { completeData = await completeRes.json(); } catch (e) {}
+                                if (!completeRes.ok || (completeData && completeData.error)) {
+                                    throw new Error((completeData && completeData.error) || `Unable to finalize ${item.file.name}`);
+                                }
+                                return;
+                            } catch (err) {
+                                if (err && err.unauthorized) throw err;
+                                if (err && err.fallbackEligible) {
+                                    useFallback = true;
+                                    item.state = 'uploading';
+                                    item.loaded = 0;
+                                    updateProgress();
+                                } else {
+                                    throw err;
+                                }
+                            }
+                        }
+
+                        await this._uploadResourceViaProxyXhr(
+                            item.file,
+                            (loaded) => { item.loaded = loaded; updateProgress(); },
+                            () => { item.state = 'finalizing'; updateProgress(); }
+                        );
+                    };
+
+                    const worker = async () => {
+                        while (cursor < items.length && !unauthorized) {
+                            const item = items[cursor++];
+                            try {
+                                await uploadOne(item);
+                                item.state = 'done';
+                                item.loaded = item.size;
+                                uploadedAny = true;
+                                updateProgress();
+                            } catch (err) {
+                                if (err && err.unauthorized) {
+                                    unauthorized = true;
+                                    this.logout();
+                                    return;
+                                }
+                                item.state = 'error';
+                                if (!firstError) firstError = (err && err.message) || `Upload failed for ${item.file.name}`;
+                            }
+                        }
+                    };
+
+                    try {
+                        await Promise.all(Array.from({ length: Math.min(maxConcurrency, items.length) }, () => worker()));
+                        if (unauthorized) return;
+                        if (uploadedAny) {
+                            this.resourceUploadProgress = 100;
+                            await this.fetchProjectResources();
+                        }
+                        if (firstError) {
+                            this.resourceError = firstError;
+                        }
+                    } finally {
+                        this.resourceUploading = false;
+                        this.resourceUploadStatus = '';
+                    }
                 },
 
                 async promptDeleteResource(resource) {
@@ -1768,12 +2045,35 @@
                     URL.revokeObjectURL(objectUrl);
                 },
 
+                parseUploadTimestamp(value) {
+                    if (value === null || value === undefined) return null;
+                    if (typeof value === 'number') {
+                        if (!Number.isFinite(value) || value <= 0) return null;
+                        const d = new Date(value);
+                        return Number.isNaN(d.getTime()) || d.getTime() <= 0 ? null : d;
+                    }
+                    const raw = String(value).trim();
+                    if (!raw || raw === '0') return null;
+                    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(raw)
+                        ? raw.replace(' ', 'T') + 'Z'
+                        : raw;
+                    const date = new Date(normalized);
+                    return Number.isNaN(date.getTime()) || date.getTime() <= 0 ? null : date;
+                },
+
+                formatSafeDate(value) {
+                    const date = this.parseUploadTimestamp(value);
+                    return !date ? 'Date unavailable' : date.toLocaleDateString();
+                },
+
                 formatResourceDetails(resource) {
-                    const date = new Date(resource.created_at);
+                    const dateLabel = this.formatSafeDate(resource.created_at);
                     const size = resource.file_size < 1024 * 1024
                         ? `${Math.max(1, Math.round(resource.file_size / 1024))} KB`
-                        : `${(resource.file_size / (1024 * 1024)).toFixed(1)} MB`;
-                    return `${Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString()} · ${size}`;
+                        : resource.file_size >= 1024 * 1024 * 1024
+                            ? `${(resource.file_size / (1024 * 1024 * 1024)).toFixed(2)} GB`
+                            : `${(resource.file_size / (1024 * 1024)).toFixed(1)} MB`;
+                    return `${dateLabel} · ${size}`;
                 },
 
                 startProjectEdit(project) {
@@ -1960,7 +2260,7 @@
                             'Content-Type':'application/json',
                             'Authorization': 'Bearer ' + this.superToken
                         },
-                        body: JSON.stringify({name: this.newOrgName, logo_url: this.newOrgLogo || '/assets/LOGO%202.png'})
+                        body: JSON.stringify({name: this.newOrgName, logo_url: this.newOrgLogo || '/assets/sundeck-logo.png'})
                     });
                     let data = {};
                     try {
@@ -2195,6 +2495,7 @@
                 },
 
                 logout(expired = false) {
+                    this.stopPresencePolling();
                     if (this.sessionMonitor) this.sessionMonitor.stop();
                     this.revokeSession(this.token);
                     this.revokeSession(this.superToken);

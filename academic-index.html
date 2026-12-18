@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sundeck Academic Hub | Sichere Plattform für universitäre Projektarbeit</title>
-    <meta name="description" content="Sundeck Academic Hub: Die sichere Kollaborationsplattform für universitäre Projektarbeit, Kursverwaltung und DSGVO-konforme Zusammenarbeit.">
+    <title>Sundeck Academic Hub – Projektplattform für Hochschulen</title>
+    <meta name="description" content="Sundeck Academic Hub: DSGVO-konforme Projekt- &amp; Teamplattform für Hochschulen und Schulen mit Arbeitspaketen, Meilensteinen, OTP-Login und EU-Hosting.">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#FF7A00">
     <link rel="canonical" href="https://hub.sundeck-consulting.de/">
+    <link rel="alternate" hreflang="de-DE" href="https://hub.sundeck-consulting.de/">
     <link rel="alternate" hreflang="x-default" href="https://hub.sundeck-consulting.de/">
-    <link rel="alternate" hreflang="de" href="https://hub.sundeck-consulting.de/">
-    <link rel="alternate" hreflang="en" href="https://hub.sundeck-consulting.de/">
 
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -21,28 +20,29 @@
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://hub.sundeck-consulting.de/">
-    <meta property="og:title" content="Sundeck Academic Hub | Sichere Plattform für universitäre Projektarbeit">
-    <meta property="og:description" content="Sundeck Academic Hub: Die sichere Kollaborationsplattform für universitäre Projektarbeit, Kursverwaltung und DSGVO-konforme Zusammenarbeit.">
-    <meta property="og:image" content="https://hub.sundeck-consulting.de/assets/LOGO%202.png">
+    <meta property="og:title" content="Sundeck Academic Hub – Projektplattform für Hochschulen">
+    <meta property="og:description" content="DSGVO-konforme Projekt- &amp; Teamplattform für Hochschulen und Schulen mit Arbeitspaketen, Meilensteinen, OTP-Anmeldung und sicherem EU-Hosting.">
+    <meta property="og:image" content="https://hub.sundeck-consulting.de/assets/og-academic-hub.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sundeck Academic Hub – Digitale Projekt- und Teamplattform für Hochschulen und Schulen">
     <meta property="og:site_name" content="Sundeck Academic Hub">
     <meta property="og:locale" content="de_DE">
-    <meta property="og:locale:alternate" content="en_US">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://hub.sundeck-consulting.de/">
-    <meta name="twitter:title" content="Sundeck Academic Hub | Sichere Plattform für universitäre Projektarbeit">
-    <meta name="twitter:description" content="Sundeck Academic Hub: Die sichere Kollaborationsplattform für universitäre Projektarbeit, Kursverwaltung und DSGVO-konforme Zusammenarbeit.">
-    <meta name="twitter:image" content="https://hub.sundeck-consulting.de/assets/LOGO%202.png">
+    <meta name="twitter:title" content="Sundeck Academic Hub – Projektplattform für Hochschulen">
+    <meta name="twitter:description" content="DSGVO-konforme Projekt- &amp; Teamplattform für Hochschulen und Schulen mit Arbeitspaketen, Meilensteinen, OTP-Anmeldung und sicherem EU-Hosting.">
+    <meta name="twitter:image" content="https://hub.sundeck-consulting.de/assets/og-academic-hub.png">
+    <meta name="twitter:image:alt" content="Sundeck Academic Hub – Digitale Projekt- und Teamplattform für Hochschulen und Schulen">
 
-    <!-- Fonts & Performance Preconnects -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/tailwind.min.css">
+    <!-- Self-Hosted Fonts & Stylesheets (DSGVO-konform, keine Google-Server) -->
+    <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/tailwind.min.css?v=20261211-seo">
 
     <!-- Scripts -->
-    <script defer src="/i18n.js"></script>
+    <script defer src="/i18n.js?v=20261211-seo"></script>
     <script defer src="/assets/alpine.min.js"></script>
 
     <!-- Structured Data (JSON-LD) -->
@@ -55,18 +55,23 @@
           "@id": "https://hub.sundeck-consulting.de/#website",
           "url": "https://hub.sundeck-consulting.de/",
           "name": "Sundeck Academic Hub",
-          "description": "Sichere Kollaborationsplattform für universitäre Projektarbeit, Kursverwaltung und DSGVO-konforme Zusammenarbeit.",
-          "inLanguage": ["de-DE", "en-US"],
+          "description": "DSGVO-konforme Projekt- und Teamplattform für Hochschulen und Schulen mit Arbeitspaketen, Meilensteinen, Einmalcode-Anmeldung und EU-Hosting.",
+          "inLanguage": ["de-DE", "en"],
           "publisher": {
             "@id": "https://hub.sundeck-consulting.de/#organization"
           }
         },
         {
-          "@type": "EducationalOrganization",
+          "@type": "Organization",
           "@id": "https://hub.sundeck-consulting.de/#organization",
           "name": "SUNDECK Consulting",
           "url": "https://sundeck-consulting.de",
-          "logo": "https://hub.sundeck-consulting.de/assets/LOGO%202.png",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://hub.sundeck-consulting.de/assets/sundeck-logo.png",
+            "width": 1084,
+            "height": 288
+          },
           "founder": {
             "@type": "Person",
             "name": "Harald Düster"
@@ -82,15 +87,26 @@
             "@type": "ContactPoint",
             "telephone": "+49-261-8996600",
             "contactType": "customer service",
-            "email": "info@sundeck-consulting.de"
+            "email": "info@sundeck-consulting.de",
+            "areaServed": "DE",
+            "availableLanguage": ["German", "English"]
           }
         },
         {
-          "@type": "SoftwareApplication",
+          "@type": "WebApplication",
           "@id": "https://hub.sundeck-consulting.de/#application",
           "name": "Sundeck Academic Hub",
+          "url": "https://hub.sundeck-consulting.de/",
+          "description": "Webbasierte Projekt- und Teamplattform für Hochschulen und Schulen zur Verwaltung von Arbeitspaketen, Aktivitäten, Meilensteinen, Team-Abhängigkeiten und Dateiabgaben.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "All (Web Browser)",
+          "inLanguage": ["de-DE", "en"],
+          "featureList": [
+            "Strukturiertes Projekt- und Arbeitspaket-Management mit Aktivitäten, Meilensteinen und Team-Abhängigkeiten",
+            "Rollenbasierte Portale für Studierende, Lehrende und Mandanten-Administration",
+            "Passwortlose Einmalcode-Anmeldung (OTP) per E-Mail mit automatischer Sitzungsabmeldung",
+            "DSGVO-konformes EU-Hosting mit verschlüsseltem S3-Dateispeicher ohne Tracking-Cookies"
+          ],
           "offers": {
             "@type": "Offer",
             "price": "0",
@@ -98,14 +114,64 @@
           },
           "author": {
             "@id": "https://hub.sundeck-consulting.de/#organization"
+          },
+          "publisher": {
+            "@id": "https://hub.sundeck-consulting.de/#organization"
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://hub.sundeck-consulting.de/#faq",
+          "inLanguage": "de-DE",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Was ist der Sundeck Academic Hub?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Der Sundeck Academic Hub ist eine digitale Projekt- und Teamplattform für Hochschulen und Schulen. Studierende, Lehrende und Administratoren organisieren damit Arbeitspakete, Aktivitäten, Meilensteine, Team-Abhängigkeiten und Dateiabgaben zentral in einer mandantenfähigen Webanwendung."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Ist der Sundeck Academic Hub DSGVO-konform für deutsche Hochschulen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja. Alle Datenbanken, Dateien und Schriftarten werden vollständig in der Europäischen Union bzw. selbst gehostet. Die Plattform verzichtet auf Tracking-Cookies und externe Werbedienste, schützt Uploads über zeitlich befristete signierte Links und trennt jede Hochschule strikt mandantenspezifisch."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Wie melden sich Studierende und Lehrende an?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Die Anmeldung erfolgt passwortlos über einen kryptografisch erzeugten 6-stelligen Einmalcode (OTP), der direkt an die hinterlegte Hochschul-E-Mail-Adresse gesendet wird. Der Code ist 10 Minuten gültig und schützt gemeinsam mit der automatischen Inaktivitätsabmeldung vor unbefugtem Zugriff."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Wie funktioniert die Zusammenarbeit in Projektteams?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Innerhalb eines Projekts strukturieren Teams ihre Aufgaben in Arbeitspakete und Aktivitäten, definieren Meilensteine, melden Abhängigkeiten zu anderen Teams an und laden Projektergebnisse geordnet in Team-Ordner hoch. Lehrende behalten über das Dozentenportal den gesamten Projektfortschritt im Blick."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Wie können Hochschulen oder Schulen den Sundeck Academic Hub einführen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bildungseinrichtungen können über SUNDECK Consulting einen eigenen, isolierten Mandanten einrichten lassen. Anschließend lassen sich Semesterprojekte, Dozenten, Studierende und Projektteams direkt über das Mandanten-Admin-Portal anlegen und verwalten."
+              }
+            }
+          ]
         }
       ]
     }
     </script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        body { font-family: 'Inter', sans-serif; background-color: #FFFFFF; }
         .enterprise-card {
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
@@ -123,114 +189,579 @@
         .text-accent {
             color: #FF7A00;
         }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        [x-cloak] {
+            display: none !important;
+        }
     </style>
 </head>
-<body class="flex flex-col min-h-screen text-slate-800" x-data="{ cookieConsent: localStorage.getItem('gdpr_consent') !== 'true' }">
-    
+<body class="min-h-screen min-h-[100dvh] flex flex-col text-slate-800" x-data="academicHomeApp()">
+
     <!-- Enterprise Navigation -->
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <a href="https://hub.sundeck-consulting.de/" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-orange-500 rounded-lg p-1" aria-label="Sundeck Academic Hub Startseite">
-                    <img src="/assets/LOGO%202.png" alt="Sundeck Consulting Logo" width="120" height="32" fetchpriority="high" decoding="async" class="h-8 max-w-[180px] object-contain" onerror="this.src='https://ui-avatars.com/api/?name=Sundeck&background=FF7A00&color=fff'">
-                    <span class="text-sm font-semibold text-slate-500 tracking-widest uppercase border-l border-slate-300 pl-3 group-hover:text-slate-900 transition-colors">Academic Hub</span>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between min-h-[64px] py-2 items-center gap-2">
+                <a href="https://hub.sundeck-consulting.de/" class="flex min-w-0 items-center gap-2 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-orange-500 rounded-lg p-1" aria-label="Sundeck Academic Hub Startseite">
+                    <picture class="shrink-0">
+                        <source srcset="/assets/sundeck-logo.webp" type="image/webp">
+                        <img src="/assets/sundeck-logo.png" alt="Sundeck Consulting Logo" width="120" height="32" fetchpriority="high" decoding="async" class="h-7 sm:h-8 max-w-[130px] sm:max-w-[180px] object-contain shrink-0">
+                    </picture>
+                    <span class="hidden sm:inline text-sm font-semibold text-slate-500 tracking-widest uppercase border-l border-slate-300 pl-3 group-hover:text-slate-900 transition-colors truncate">Academic Hub</span>
                 </a>
-                <div class="flex items-center gap-4 text-sm font-medium text-slate-500">
+                <div class="flex items-center gap-2 sm:gap-4 text-sm font-medium text-slate-500 shrink-0">
+                    <div class="hidden lg:flex items-center gap-5 mr-2 text-xs font-semibold text-slate-600">
+                        <a href="/projektplan-generator" class="hover:text-orange-600 transition-colors whitespace-nowrap">Projektplan-Generator</a>
+                        <a href="/trello-alternative-schule-dsgvo" class="hover:text-orange-600 transition-colors whitespace-nowrap">DSGVO-Alternative</a>
+                        <a href="/projektarbeit-hochschule-schule" class="hover:text-orange-600 transition-colors whitespace-nowrap">Projektarbeit-Leitfaden</a>
+                    </div>
                     <div id="lang-toggle-container"></div>
-                    <span class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div> System Operational</span>
+                    <span class="hidden xl:flex items-center gap-1.5 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span> System aktiv</span>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <main class="flex-grow flex flex-col items-center justify-center py-16 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
-        <div class="text-center mb-16 max-w-3xl">
-            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
-                Secure Academic <span class="text-accent">Workspace</span>
-            </h1>
-            <p class="text-lg text-slate-600 leading-relaxed">
-                Enterprise-grade collaboration platform for University project deliverables. Fully GDPR compliant, secure, and isolated from core CRM environments.
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col items-center py-16 md:py-24 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
+
+        <!-- Hero Section -->
+        <section class="text-center mb-12 md:mb-16 max-w-4xl mx-auto">
+            <p class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-orange-700 mb-6">
+                DSGVO-konform &bull; EU-Hosting &bull; Mandantenfähig
             </p>
-        </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-6 leading-tight">
+                Digitale Projekt- &amp; Teamplattform für <span class="text-accent">Hochschulen und Schulen</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
+                Organisieren Sie universitäre Projektarbeiten, Arbeitspakete, Meilensteine und Team-Abhängigkeiten sicher an einem Ort – vollständig DSGVO-konform, mandantenseitig isoliert und ohne Tracking-Cookies.
+            </p>
+        </section>
 
         <!-- Portal Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
-            
-            <!-- Student Portal -->
-            <a href="/student-portal" aria-label="Student Portal – Zugang zum Studentenportal" class="enterprise-card rounded-2xl p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden">
+        <section aria-label="Portalzugänge" class="grid grid-cols-1 md:grid-cols-3 gap-7 w-full">
+
+            <!-- Studierendenportal -->
+            <a href="/student-portal" aria-label="Studierendenportal öffnen" class="enterprise-card rounded-2xl p-7 sm:p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-orange-100"></div>
-                <div class="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center mb-6 text-orange-600 relative z-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center mb-6 text-orange-600 relative z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                     </svg>
                 </div>
-                <h2 class="text-xl font-bold text-slate-900 mb-2 relative z-10">Student Portal</h2>
-                <p class="text-slate-500 text-sm relative z-10 leading-relaxed">Securely authenticate to upload assignments, project files, and review your team's deliverables.</p>
-                <div class="mt-8 flex items-center text-sm font-medium text-orange-600 relative z-10 group-hover:text-orange-700">
-                    Access Portal <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <h2 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Studierendenportal</h2>
+                <p class="text-slate-600 text-sm relative z-10 leading-relaxed">Sicher per Einmalcode anmelden, Arbeitspakete und Aufgaben pflegen, Team-Abhängigkeiten koordinieren und Projektergebnisse hochladen.</p>
+                <div class="mt-auto pt-8 flex items-center text-sm font-semibold text-orange-600 relative z-10 group-hover:text-orange-700">
+                    <span>Portal öffnen</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1.5 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                 </div>
             </a>
 
-            <!-- Teacher Portal -->
-            <a href="/teacher-portal" aria-label="Teacher Portal – Zugang zum Lehrerportal" class="enterprise-card rounded-2xl p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden">
+            <!-- Dozentenportal -->
+            <a href="/teacher-portal" aria-label="Dozentenportal öffnen" class="enterprise-card rounded-2xl p-7 sm:p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-amber-100"></div>
-                <div class="w-12 h-12 rounded-lg bg-amber-100 flex items-center justify-center mb-6 text-amber-600 relative z-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center mb-6 text-amber-600 relative z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 </div>
-                <h2 class="text-xl font-bold text-slate-900 mb-2 relative z-10">Teacher Portal</h2>
-                <p class="text-slate-500 text-sm relative z-10 leading-relaxed">Professor access for reviewing student submissions, auditing files, and overseeing progress.</p>
-                <div class="mt-8 flex items-center text-sm font-medium text-amber-600 relative z-10 group-hover:text-amber-700">
-                    Access Portal <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <h2 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Dozentenportal</h2>
+                <p class="text-slate-600 text-sm relative z-10 leading-relaxed">Zugang für Lehrende und Professoren zur Betreuung studentischer Teams, Prüfung von Meilensteinen und Einsicht in abgegebene Dateien.</p>
+                <div class="mt-auto pt-8 flex items-center text-sm font-semibold text-amber-600 relative z-10 group-hover:text-amber-700">
+                    <span>Portal öffnen</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1.5 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                 </div>
             </a>
 
-            <!-- Admin Portal -->
-            <a href="/admin" aria-label="Tenant Admin – Zugang zum Administrationsbereich" class="enterprise-card rounded-2xl p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden border-t-4 border-t-slate-800 md:border-t-px md:border-t-slate-200">
+            <!-- Hochschul-Administration -->
+            <a href="/admin" rel="nofollow" aria-label="Hochschul-Administration öffnen" class="enterprise-card rounded-2xl p-7 sm:p-8 flex flex-col items-start group cursor-pointer relative overflow-hidden border-t-4 border-t-slate-800 md:border-t md:border-t-slate-200">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-slate-100 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-slate-200"></div>
-                <div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center mb-6 text-slate-700 relative z-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mb-6 text-slate-700 relative z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                 </div>
-                <h2 class="text-xl font-bold text-slate-900 mb-2 relative z-10">Tenant Admin</h2>
-                <p class="text-slate-500 text-sm relative z-10 leading-relaxed">Internal organization tools to configure students, map teams, and manage tenant compliance data.</p>
-                <div class="mt-8 flex items-center text-sm font-medium text-slate-700 relative z-10 group-hover:text-slate-900">
-                    Access Admin <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <h2 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Hochschul-Administration</h2>
+                <p class="text-slate-600 text-sm relative z-10 leading-relaxed">Interne Verwaltung für Hochschulen zur Einrichtung von Projekten, Zuordnung von Studierenden und Teams sowie Pflege der Compliance-Daten.</p>
+                <div class="mt-auto pt-8 flex items-center text-sm font-semibold text-slate-700 relative z-10 group-hover:text-slate-900">
+                    <span>Admin öffnen</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1.5 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                 </div>
             </a>
 
-        </div>
+        </section>
+
+        <!-- Crawlable German Feature Section -->
+        <section aria-labelledby="features-heading" class="w-full mt-20 md:mt-28 bg-slate-50/80 border border-slate-200/70 rounded-3xl px-6 py-14 sm:px-10 sm:py-16">
+            <div class="text-center max-w-3xl mx-auto">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-orange-600 mb-3">Funktionen &amp; Sicherheit</p>
+                <h2 id="features-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-4">
+                    Entwickelt für strukturierte Hochschulprojekte
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Der Sundeck Academic Hub verbindet praxisnahes Projektmanagement mit den Datenschutz- und Sicherheitsanforderungen deutscher Hochschulen und Schulen.
+                </p>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-7">
+                <article class="bg-white border border-slate-200/80 rounded-2xl p-7 sm:p-8 shadow-sm flex flex-col">
+                    <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-5 shrink-0">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 leading-snug">Strukturiertes Projekt- &amp; Arbeitspaket-Management</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Gliedern Sie komplexe Semesterprojekte klar in Arbeitspakete (Work Packages), Aktivitäten und Meilensteine. Erkennen und koordinieren Sie Abhängigkeiten zwischen mehreren Projektteams direkt in einer zentralen Übersicht.
+                    </p>
+                </article>
+
+                <article class="bg-white border border-slate-200/80 rounded-2xl p-7 sm:p-8 shadow-sm flex flex-col">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 shrink-0">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 leading-snug">Rollenbasierte Portale für Studierende, Lehrende &amp; Administration</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Jede Nutzergruppe arbeitet in einer fokussierten Umgebung mit klaren Berechtigungen: Studierende organisieren Team-Deliverables, Lehrende prüfen Abgaben und Fortschritte, und Administratoren verwalten Projekte mandantengetrennt.
+                    </p>
+                </article>
+
+                <article class="bg-white border border-slate-200/80 rounded-2xl p-7 sm:p-8 shadow-sm flex flex-col">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 shrink-0">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 leading-snug">Passwortlose Einmalcode-Anmeldung (OTP) &amp; DSGVO-konformes EU-Hosting</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Anmeldung per zeitlich befristetem 6-stelligen Einmalcode (OTP) ohne Passwortrisiken, automatische Sitzungsabmeldung, verschlüsselter S3-Dateispeicher in der EU und strikte Datenminimierung ganz ohne Tracking-Cookies.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Public Reviews Section ("Erfahrungen & Bewertungen") -->
+        <section id="bewertung" aria-labelledby="reviews-heading" class="w-full mt-20 md:mt-28 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-orange-600 mb-3">Erfahrungen &amp; Bewertungen</p>
+                    <h2 id="reviews-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">
+                        Was Studierende &amp; Teams über Academic Hub sagen
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Echtes Feedback aus laufenden Hochschul- und Schulprojekten – teile deine Erfahrung direkt mit anderen Teams.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <div x-show="totalReviews > 0" x-cloak class="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-sm font-bold text-slate-900" data-i18n-ignore>
+                        <span class="text-amber-500 text-base leading-none" aria-hidden="true">&#9733;</span>
+                        <span class="tabular-nums" x-text="averageRating.toFixed(1) + ' / 5'"></span>
+                        <span class="text-xs font-medium text-slate-500" x-text="'(' + totalReviews + ')'"></span>
+                    </div>
+                    <button type="button" @click="openReviewModal()" class="min-h-[44px] accent-gradient px-6 py-2.5 rounded-xl text-sm font-bold text-white shadow-md hover:shadow-orange-500/30 transition-all inline-flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span>Bewertung schreiben</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Server-Side Rendered Reviews (immediately indexable without JS; seamlessly swapped on Alpine hydration) -->
+            <!-- SSR_REVIEWS_CARDS -->
+
+            <!-- Interactive Reviews Grid -->
+            <div x-show="clientHydrated && reviews.length > 0" x-cloak class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-7">
+                <template x-for="review in reviews" :key="review.id">
+                    <article class="bg-white border border-slate-200/80 rounded-2xl p-7 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-1" :aria-label="review.rating + ' von 5 Sternen'" data-i18n-ignore>
+                                <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                                    <svg class="w-4 h-4 shrink-0" :class="star <= review.rating ? 'text-amber-400' : 'text-slate-200'" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                </template>
+                            </div>
+                            <p class="mt-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words" data-i18n-ignore x-text="'„' + review.comment + '“'"></p>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-3" data-i18n-ignore>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 text-sm truncate" x-text="review.author_name"></div>
+                                <div x-show="review.role_or_project" class="text-xs text-slate-500 mt-0.5 truncate" x-text="review.role_or_project"></div>
+                            </div>
+                            <time class="text-[11px] text-slate-400 shrink-0 tabular-nums" :datetime="review.created_at" x-text="formatReviewDate(review.created_at)"></time>
+                        </div>
+                    </article>
+                </template>
+            </div>
+
+            <!-- Empty State -->
+            <div x-show="!reviewsLoading && reviews.length === 0" x-cloak class="mt-10 bg-slate-50/70 border border-dashed border-slate-300 rounded-2xl p-8 sm:p-10 text-center max-w-2xl mx-auto">
+                <div class="mx-auto w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                </div>
+                <p class="text-sm sm:text-base font-medium text-slate-700 mb-5">
+                    Noch keine Bewertungen vorhanden – sei die erste Person, die Feedback teilt!
+                </p>
+                <button type="button" @click="openReviewModal()" class="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-white hover:bg-orange-50 px-5 py-2.5 text-sm font-semibold text-orange-700 transition-colors">
+                    <span>Bewertung schreiben</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Crawlable German FAQ Section -->
+        <section aria-labelledby="faq-heading" class="w-full mt-20 md:mt-28 pb-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-orange-600 mb-3">Fragen &amp; Antworten</p>
+                <h2 id="faq-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">
+                    Häufig gestellte Fragen (FAQ)
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Antworten rund um Datenschutz, Zugang und Zusammenarbeit im Sundeck Academic Hub.
+                </p>
+            </div>
+
+            <div class="mt-10 max-w-3xl mx-auto space-y-4">
+                <details open class="group bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm transition-colors open:border-orange-200">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-slate-900 select-none">
+                        <span>Was ist der Sundeck Academic Hub?</span>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-200 group-open:rotate-180 group-open:bg-orange-50 group-open:text-orange-600" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </span>
+                    </summary>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Der Sundeck Academic Hub ist eine digitale Projekt- und Teamplattform für Hochschulen und Schulen. Studierende, Lehrende und Administratoren organisieren damit Arbeitspakete, Aktivitäten, Meilensteine, Team-Abhängigkeiten und Dateiabgaben zentral in einer mandantenfähigen Webanwendung.
+                    </p>
+                </details>
+
+                <details class="group bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm transition-colors open:border-orange-200">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-slate-900 select-none">
+                        <span>Ist der Sundeck Academic Hub DSGVO-konform für deutsche Hochschulen?</span>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-200 group-open:rotate-180 group-open:bg-orange-50 group-open:text-orange-600" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </span>
+                    </summary>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Ja. Alle Datenbanken, Dateien und Schriftarten werden vollständig in der Europäischen Union bzw. selbst gehostet. Die Plattform verzichtet auf Tracking-Cookies und externe Werbedienste, schützt Uploads über zeitlich befristete signierte Links und trennt jede Hochschule strikt mandantenspezifisch.
+                    </p>
+                </details>
+
+                <details class="group bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm transition-colors open:border-orange-200">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-slate-900 select-none">
+                        <span>Wie melden sich Studierende und Lehrende an?</span>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-200 group-open:rotate-180 group-open:bg-orange-50 group-open:text-orange-600" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </span>
+                    </summary>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Die Anmeldung erfolgt passwortlos über einen kryptografisch erzeugten 6-stelligen Einmalcode (OTP), der direkt an die hinterlegte Hochschul-E-Mail-Adresse gesendet wird. Der Code ist 10 Minuten gültig und schützt gemeinsam mit der automatischen Inaktivitätsabmeldung vor unbefugtem Zugriff.
+                    </p>
+                </details>
+
+                <details class="group bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm transition-colors open:border-orange-200">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-slate-900 select-none">
+                        <span>Wie funktioniert die Zusammenarbeit in Projektteams?</span>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-200 group-open:rotate-180 group-open:bg-orange-50 group-open:text-orange-600" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </span>
+                    </summary>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Innerhalb eines Projekts strukturieren Teams ihre Aufgaben in Arbeitspakete und Aktivitäten, definieren Meilensteine, melden Abhängigkeiten zu anderen Teams an und laden Projektergebnisse geordnet in Team-Ordner hoch. Lehrende behalten über das Dozentenportal den gesamten Projektfortschritt im Blick.
+                    </p>
+                </details>
+
+                <details class="group bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm transition-colors open:border-orange-200">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-slate-900 select-none">
+                        <span>Wie können Hochschulen oder Schulen den Sundeck Academic Hub einführen?</span>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center transition-transform duration-200 group-open:rotate-180 group-open:bg-orange-50 group-open:text-orange-600" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </span>
+                    </summary>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        Bildungseinrichtungen können über SUNDECK Consulting einen eigenen, isolierten Mandanten einrichten lassen. Anschließend lassen sich Semesterprojekte, Dozenten, Studierende und Projektteams direkt über das Mandanten-Admin-Portal anlegen und verwalten.
+                    </p>
+                </details>
+            </div>
+        </section>
+
     </main>
 
-    <!-- GDPR Cookie Consent Banner -->
-    <div x-show="cookieConsent" style="display: none;" class="fixed bottom-0 left-0 w-full bg-slate-900 text-white p-4 shadow-2xl z-50 flex flex-col md:flex-row items-center justify-between border-t border-slate-700 px-8">
-        <div class="mb-4 md:mb-0 text-sm text-slate-300">
-            <strong class="text-white">GDPR Compliance Notice:</strong> This academic portal uses essential cookies and secure tokens solely for authentication and session management. By continuing to use this service, you consent to our data processing terms.
+    <!-- DSGVO-Hinweis-Banner -->
+    <div x-show="cookieConsent" style="display: none;" class="fixed bottom-0 left-0 w-full bg-slate-900 text-white py-4 px-4 sm:px-8 shadow-2xl z-50 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-t border-slate-700">
+        <div class="text-sm text-slate-300">
+            <strong class="text-white">DSGVO-Hinweis:</strong> Dieses akademische Portal verwendet ausschließlich essenzielle Cookies und sichere Tokens für Authentifizierung und Sitzungsverwaltung. Durch die weitere Nutzung stimmen Sie unseren Datenschutzbedingungen zu.
         </div>
-        <div class="flex gap-4">
-            <button @click="cookieConsent = false" class="text-slate-400 hover:text-white text-sm font-medium transition-colors">Decline</button>
-            <button @click="localStorage.setItem('gdpr_consent', 'true'); cookieConsent = false" class="accent-gradient px-6 py-2 rounded-lg text-sm font-bold shadow-lg hover:shadow-orange-500/30 transition-all text-white">Accept & Continue</button>
+        <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-4 shrink-0">
+            <button @click="cookieConsent = false" class="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-slate-300 hover:text-white text-sm font-medium transition-colors rounded-lg border border-slate-700 sm:border-transparent">Ablehnen</button>
+            <button @click="localStorage.setItem('gdpr_consent', 'true'); cookieConsent = false" class="min-h-[44px] sm:min-h-[38px] accent-gradient px-6 py-2 rounded-lg text-sm font-bold shadow-lg hover:shadow-orange-500/30 transition-all text-white">Akzeptieren &amp; Fortfahren</button>
         </div>
     </div>
 
     <!-- Enterprise Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500">
-            <div class="mb-4 md:mb-0">
-                &copy; 2026 SUNDECK Consulting &bull; Inhaber: Harald Düster. All rights reserved. Academic Hub.
-            </div>
-            <div class="flex gap-6">
-                <a href="/legal#privacy" class="hover:text-orange-600 transition-colors">Privacy Policy</a>
-                <a href="/legal#terms" class="hover:text-orange-600 transition-colors">Terms of Service</a>
-                <a href="/legal#gdpr" class="hover:text-orange-600 transition-colors">GDPR Information</a>
+    <footer class="mt-auto w-full border-t border-slate-200/80 bg-white py-6 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
+            <p>&copy; 2026 SUNDECK Consulting &bull; Inhaber: Harald Düster. Alle Rechte vorbehalten. Academic Hub.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+                <a href="/projektplan-generator" class="hover:text-orange-600 transition-colors">Projektplan-Generator</a>
+                <a href="/trello-alternative-schule-dsgvo" class="hover:text-orange-600 transition-colors">DSGVO-Alternative</a>
+                <a href="/projektarbeit-hochschule-schule" class="hover:text-orange-600 transition-colors">Projektarbeit-Leitfaden</a>
+                <a href="/legal#impressum" class="hover:text-orange-600 transition-colors">Impressum</a>
+                <a href="/legal#privacy" class="hover:text-orange-600 transition-colors">Datenschutzerklärung</a>
+                <a href="/legal#terms" class="hover:text-orange-600 transition-colors">Nutzungsbedingungen</a>
+                <a href="/legal#gdpr" class="hover:text-orange-600 transition-colors">DSGVO</a>
             </div>
         </div>
     </footer>
+
+    <!-- Bewertung schreiben Modal -->
+    <div x-show="reviewModalOpen" x-cloak @keydown.escape.window="closeReviewModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+        <div @click.outside="closeReviewModal()" class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-600">Erfahrungen &amp; Bewertungen</p>
+                    <h2 id="review-modal-title" class="mt-1 text-xl font-bold text-slate-900">Bewertung schreiben</h2>
+                </div>
+                <button type="button" @click="closeReviewModal()" :disabled="reviewSubmitting" aria-label="Dialog schließen" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-40">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitReview()" class="mt-5 space-y-5">
+                <!-- Hidden honeypot anti-spam field -->
+                <input type="text" name="website" x-model="reviewForm.website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+
+                <!-- 1. Interactive 1-5 Star Selector -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Deine Bewertung *</label>
+                    <div class="flex items-center gap-1" @mouseleave="hoverRating = 0">
+                        <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                            <button type="button"
+                                @click="reviewForm.rating = star"
+                                @mouseenter="hoverRating = star"
+                                :aria-label="star + ' Sterne'"
+                                :aria-pressed="reviewForm.rating === star"
+                                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <svg class="w-8 h-8 transition-colors" :class="star <= (hoverRating || reviewForm.rating) ? 'text-amber-400' : 'text-slate-200'" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                            </button>
+                        </template>
+                        <span class="ml-2 text-sm font-semibold text-slate-700 tabular-nums" data-i18n-ignore x-text="(hoverRating || reviewForm.rating) + ' / 5'"></span>
+                    </div>
+                </div>
+
+                <!-- 2. Author Name (Required) -->
+                <div>
+                    <label for="review-author-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Name *</label>
+                    <input id="review-author-name" type="text" required minlength="2" maxlength="80" x-model.trim="reviewForm.author_name" placeholder="Dein Vor- und Nachname" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20">
+                </div>
+
+                <!-- 3. Role or Project (Optional) -->
+                <div>
+                    <label for="review-role" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Projekt / Schule / Hochschule (Optional)</label>
+                    <input id="review-role" type="text" maxlength="100" x-model.trim="reviewForm.role_or_project" placeholder="z. B. Projektteam / Realschule plus Untermosel" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20">
+                </div>
+
+                <!-- 4. Comment (Required) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="review-comment" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Bewertung *</label>
+                        <span class="text-[11px] text-slate-400 tabular-nums" data-i18n-ignore x-text="reviewForm.comment.length + ' / 600'"></span>
+                    </div>
+                    <textarea id="review-comment" required minlength="10" maxlength="600" rows="4" x-model="reviewForm.comment" placeholder="Wie hilft dir der Academic Hub in deinem Projektteam?" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 resize-y"></textarea>
+                </div>
+
+                <div x-show="reviewError" x-cloak role="alert" class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700" x-text="reviewError"></div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                    <button type="button" @click="closeReviewModal()" :disabled="reviewSubmitting" class="min-h-[44px] sm:min-h-[40px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors disabled:opacity-40">Abbrechen</button>
+                    <button type="submit" :disabled="reviewSubmitting" class="min-h-[44px] sm:min-h-[40px] accent-gradient px-6 py-2 rounded-xl text-sm font-bold text-white shadow-md hover:shadow-orange-500/30 transition-all disabled:opacity-50" x-text="reviewSubmitting ? 'Wird veröffentlicht…' : 'Bewertung veröffentlichen'"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Toast -->
+    <div x-show="reviewToast" x-cloak x-transition role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[60] max-w-[calc(100vw-2rem)] sm:max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3.5 shadow-2xl border border-slate-700 flex items-center gap-3">
+        <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" /></svg>
+        </span>
+        <span class="text-sm font-medium" x-text="reviewToast"></span>
+    </div>
+
+    <script id="initial-reviews-data" type="application/json"><!-- SSR_REVIEWS_JSON --></script>
+
+    <script>
+        function academicHomeApp() {
+            return {
+                cookieConsent: localStorage.getItem('gdpr_consent') !== 'true',
+                clientHydrated: false,
+                reviews: [],
+                reviewsLoading: true,
+                averageRating: 0,
+                totalReviews: 0,
+                reviewModalOpen: false,
+                reviewSubmitting: false,
+                reviewError: '',
+                reviewToast: '',
+                reviewToastTimer: null,
+                hoverRating: 0,
+                reviewForm: {
+                    author_name: '',
+                    role_or_project: '',
+                    rating: 5,
+                    comment: '',
+                    website: '',
+                },
+
+                init() {
+                    let hydratedFromSsr = false;
+                    const ssrNode = document.getElementById('initial-reviews-data');
+                    if (ssrNode && ssrNode.textContent && ssrNode.textContent.trim().startsWith('{')) {
+                        try {
+                            const ssrData = JSON.parse(ssrNode.textContent);
+                            this.reviews = Array.isArray(ssrData.reviews) ? ssrData.reviews : [];
+                            this.averageRating = Number(ssrData.average_rating || 0);
+                            this.totalReviews = Number(ssrData.total_count || this.reviews.length);
+                            this.reviewsLoading = false;
+                            hydratedFromSsr = true;
+                        } catch {}
+                    }
+                    this.clientHydrated = true;
+                    if (!hydratedFromSsr) {
+                        this.loadReviews();
+                    }
+
+                    this.handleReviewHash();
+                    window.addEventListener('hashchange', () => this.handleReviewHash());
+                },
+
+                handleReviewHash() {
+                    const hash = (window.location.hash || '').toLowerCase();
+                    if (['#bewertung', '#write-review'].includes(hash)) {
+                        const section = document.getElementById('bewertung');
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                        this.openReviewModal();
+                    }
+                },
+
+                async loadReviews() {
+                    this.reviewsLoading = true;
+                    try {
+                        const res = await fetch('/api/public/reviews');
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        this.reviews = Array.isArray(data.reviews) ? data.reviews : [];
+                        this.averageRating = Number(data.average_rating || 0);
+                        this.totalReviews = Number(data.total_count || this.reviews.length);
+                    } catch {} finally {
+                        this.reviewsLoading = false;
+                    }
+                },
+
+                openReviewModal() {
+                    this.reviewError = '';
+                    this.hoverRating = 0;
+                    this.reviewModalOpen = true;
+                },
+
+                closeReviewModal() {
+                    if (this.reviewSubmitting) return;
+                    this.reviewModalOpen = false;
+                    this.reviewError = '';
+                    this.hoverRating = 0;
+                },
+
+                resetReviewForm() {
+                    this.reviewForm = {
+                        author_name: '',
+                        role_or_project: '',
+                        rating: 5,
+                        comment: '',
+                        website: '',
+                    };
+                    this.hoverRating = 0;
+                },
+
+                showReviewToast(message) {
+                    const translated = window.t ? window.t(message) : message;
+                    this.reviewToast = translated;
+                    if (this.reviewToastTimer) window.clearTimeout(this.reviewToastTimer);
+                    this.reviewToastTimer = window.setTimeout(() => {
+                        this.reviewToast = '';
+                    }, 5000);
+                },
+
+                formatReviewDate(iso) {
+                    if (!iso) return '';
+                    const dt = new Date(iso);
+                    if (Number.isNaN(dt.getTime())) return '';
+                    const lang = localStorage.getItem('app_lang') === 'en' ? 'en-US' : 'de-DE';
+                    return dt.toLocaleDateString(lang, { day: '2-digit', month: 'short', year: 'numeric' });
+                },
+
+                async submitReview() {
+                    if (this.reviewSubmitting) return;
+                    this.reviewError = '';
+
+                    const name = (this.reviewForm.author_name || '').trim();
+                    const comment = (this.reviewForm.comment || '').trim();
+                    if (name.length < 2 || name.length > 80) {
+                        this.reviewError = window.t ? window.t('Bitte gib deinen Namen ein (2–80 Zeichen).') : 'Bitte gib deinen Namen ein (2–80 Zeichen).';
+                        return;
+                    }
+                    if (comment.length < 10 || comment.length > 600) {
+                        this.reviewError = window.t ? window.t('Deine Bewertung muss zwischen 10 und 600 Zeichen lang sein.') : 'Deine Bewertung muss zwischen 10 und 600 Zeichen lang sein.';
+                        return;
+                    }
+
+                    this.reviewSubmitting = true;
+                    try {
+                        const res = await fetch('/api/public/reviews', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                author_name: name,
+                                role_or_project: (this.reviewForm.role_or_project || '').trim(),
+                                rating: Number(this.reviewForm.rating) || 5,
+                                comment: comment,
+                                website: this.reviewForm.website || '',
+                            }),
+                        });
+                        let data = null;
+                        try { data = await res.json(); } catch {}
+                        if (!res.ok || !data || !data.review) {
+                            const errMsg = (data && data.error) || 'Die Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.';
+                            this.reviewError = window.t ? window.t(errMsg) : errMsg;
+                            return;
+                        }
+                        this.reviews = [data.review, ...this.reviews];
+                        this.averageRating = Number(data.average_rating || this.averageRating);
+                        this.totalReviews = Number(data.total_count || this.reviews.length);
+                        this.reviewModalOpen = false;
+                        this.resetReviewForm();
+                        this.showReviewToast('Vielen Dank! Deine Bewertung ist jetzt live.');
+                    } catch {
+                        const fallbackMsg = 'Verbindungsfehler beim Senden der Bewertung. Bitte versuche es erneut.';
+                        this.reviewError = window.t ? window.t(fallbackMsg) : fallbackMsg;
+                    } finally {
+                        this.reviewSubmitting = false;
+                    }
+                },
+            };
+        }
+    </script>
 
 </body>
 </html>

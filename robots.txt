@@ -1,10 +1,10 @@
 User-agent: *
 Allow: /
-Allow: /student-portal
-Allow: /teacher-portal
+Allow: /projektplan-generator
+Allow: /trello-alternative-schule-dsgvo
+Allow: /projektarbeit-hochschule-schule
 Allow: /legal
 Disallow: /api/
-Disallow: /admin
 Disallow: /sundeck-admin
 
 Sitemap: https://hub.sundeck-consulting.de/sitemap.xml
